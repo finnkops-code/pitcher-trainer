@@ -1,9 +1,16 @@
 // Trainingslogica. Alles is afgeleid van wat je logt, dus een correctie achteraf werkt overal door.
-const DEF={profile:{bw:null,velo:91,goal:95,min:90,eq:{bar:1,db:1,cable:1,lat:1,mb:1,rack:1,bench:1,pullup:0},max:{bar:120,db:40,cable:100},step:{bar:2.5,db:2,cable:2.5},mb:"3, 5",phase:"auto",setup:0},lifts:{},games:{list:[]},throws:{week:{},over:{}},logs:{velo:[],bw:[]}};
+const DEF={profile:{bw:null,velo:91,goal:95,min:90,eq:{bar:1,db:1,cable:1,lat:1,mb:1,aq:1,rack:1,bench:1,pullup:0},max:{bar:120,db:40,cable:100},step:{bar:2.5,db:2,cable:2.5},mb:"1, 3, 9",aq:10,phase:"auto",setup:0},lifts:{},games:{list:[]},throws:{week:{},over:{}},logs:{velo:[],bw:[]},own:{list:[],ex:[],acts:[]}};
 const pad=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),dt=s=>{const[a,b,c]=s.split("-");return new Date(+a,b-1,+c,12)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)},diff=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
 const f1=(n)=>1+(Math.max(1,n)-1)/30, e1=(w,n)=>w*f1(n), lim=(x,a,b)=>Math.min(b,Math.max(a,x));
 const doneSets=it=>it.sets.filter(s=>s.d&&s.r>0);
-const isHeavy=s=>TPL[s.type]&&TPL[s.type].heavy;
+const clean=(t,n)=>String(t??"").replace(/'/g,"’").replace(/[<>&"`]/g,"").replace(/\s+/g," ").trim().slice(0,n||50);
+// Eigen oefeningen worden gewone oefeningen; eigen workouts krijgen hun zwaarte uit wat je echt deed.
+function reg(c){if(c.profile.mb=="3, 5")c.profile.mb="1, 3, 9";
+ for(const o of c.own.ex){const n=clean(o.n)||"Eigen oefening",g=GRP[o.g]?o.g:"core";EX[o.id]={n,q:n,m:["w","bw","sec"].includes(o.m)?o.m:"w",load:o.m=="w"?"free":undefined,lo:o.m=="sec"?20:6,hi:o.m=="sec"?90:30,g:{[g]:1},arm:["push","pull","arm"].includes(g)?1:0,light:g=="arm"||g=="core"?1:0,own:1,why:"Je eigen oefening.",c:[],eq:"",A:[58,50,60,24,63,48,60,48,64,90,56,90,1,1,-1,-1],B:[58,50,60,24,78,14,74,14,64,90,56,90,1,1,-1,-1]}}}
+const sName=s=>s.type=="OW"&&s.name?clean(s.name):TPL[s.type].n;
+function traits(s){const T=TPL[s.type]||{};if(s.type!="OW")return T;let l=0,u=0,h=0;for(const i of s.items){const k=EX[i.ex];if(!k||k.light||k.mob)continue;const n=doneSets(i).length||(s.status=="plan"?i.sets.length:0);l+=n*((k.g.legs||0)+(k.g.hinge||0));u+=n*((k.g.push||0)+(k.g.pull||0));if(k.m=="w")h+=n}return{heavy:h>=8,low:l>=6,up:u>=6}}
+const isHeavy=s=>traits(s).heavy;
+const actHeavy=a=>a.i>=3&&a.min>=40;
 const trained=s=>s.status=="done"||s.items.some(i=>doneSets(i).length);
 
 function replay(c){
@@ -24,7 +31,7 @@ function replay(c){
    const W=D.filter(s=>!s.top);
    if(W.length&&!k.reps){const ef=it.eff==null?it.rir:it.eff,obs=Math.max(...W.map(s=>e1(s.w,s.r+ef)));
     const plan=it.sets.filter(s=>!s.top).length,hit=W.every(s=>s.r>=s.tr&&s.w>=s.tw)&&W.length>=plan/2;
-    if(x.est){x.e=lim(obs,x.e*.4,x.e*2.5);x.est=false}
+    if(x.est){x.e=x.e==null?obs:lim(obs,x.e*.4,x.e*2.5);x.est=false}
     else if(obs>x.e)x.e=Math.min(obs,x.e*1.05);
     else if(hit){const d=ef-it.rir;if(!it.easy)x.e*=d>0?1.025:d==0?1.015:d==-1?1:.985}
     else if(ef<3&&!it.easy)x.e=Math.max(x.e*.95,(2*x.e+obs)/3);
@@ -60,6 +67,7 @@ function recovery(c,d,chk){
  const f={legs:0,hinge:0,push:0,pull:0,arm:0,core:0};
  for(const s of past(c,d)){const n=diff(d,s.date);if(n>9)continue;
   for(const it of s.items){const k=EX[it.ex];if(!k)continue;const q=doneSets(it).length*8*(it.eff!=null&&it.eff<=0?1.25:1)*(it.easy?.7:1)*(k.light?.4:1);for(const g in k.g)f[g]+=q*k.g[g]*Math.pow(.5,n/(g=="arm"?1.2:1))}}
+ for(const a of c.own.acts){const n=diff(d,a.date);if(n<0||n>6)continue;const q=Math.min(85,(+a.min||0)/60*[0,12,28,50][a.i]);for(const g of a.g)if(g in f)f[g]+=q*Math.pow(.5,n)}
  const T=[{},{arm:4},{arm:16,pull:8},{arm:34,pull:18,legs:10,hinge:10},{arm:48,pull:26,legs:15,hinge:15},{arm:62,pull:36,legs:22,hinge:24}];
  for(let n=1;n<7;n++){const t=T[throwLvl(c,add(d,-n)).l];for(const g in t)f[g]+=t[g]*Math.pow(.5,n-.5)}
  const m=chk&&chk.mus==1?1.35:1,r={};
@@ -71,18 +79,19 @@ function pick(c,d,chk){
  const P=phase(c,d),ph=PH[P.k],rec=recovery(c,d,chk),p=past(c,d),T=throwLvl(c,d),tm=throwLvl(c,add(d,1)),ys=throwLvl(c,add(d,-1)),on=n=>p.find(s=>s.date==add(d,-n)),why=[];
  const R=(type,...w)=>({type,why:w,rec,P,T,tm});
  if(T.l>=4&&T.game)return R("PR",T.game.role=="start"?"Je pitcht vandaag. Alleen activeren, geen zware training.":"Je kunt vandaag in actie komen. Alleen activeren.");
- let run=0;while(on(run+1)&&on(run+1).type!="RE")run++;
+ const act=n=>c.own.acts.filter(a=>a.date==add(d,-n)),hv=n=>on(n)&&isHeavy(on(n))||act(n).some(actHeavy),tired=act(0).some(actHeavy);let run=0;while(on(run+1)&&on(run+1).type!="RE"||act(run+1).some(a=>a.i>1))run++;
  if(run>=6)return R("RE","Je hebt 6 dagen achter elkaar getraind. Vandaag groei je door te rusten.");
+ if(tired)return R("RC","Je hebt vandaag al een zware activiteit gedaan. Houd het hierbij of doe alleen licht werk.");
  if(tm.game)return R("RC","Morgen wedstrijd: vandaag fris blijven.");
- const h7=p.filter(s=>isHeavy(s)&&diff(d,s.date)<7).length,two=on(1)&&isHeavy(on(1))&&on(2)&&isHeavy(on(2));
+ let h7=0;for(let n=1;n<7;n++)if(hv(n))h7++;const two=hv(1)&&hv(2);
  if(h7>=ph.cap)return R("RC","Je hebt deze week al "+h7+" zware trainingen gedaan. Dat is genoeg prikkel voor deze fase.");
  if(two)return R("RC","Twee zware dagen achter elkaar gehad. Vandaag licht, zodat je morgen weer kunt knallen.");
- if(P.k=="sea"&&on(1)&&isHeavy(on(1)))return R("RC","Gisteren zwaar getraind. In het seizoen houd je er een rustige dag tussen.");
+ if(P.k=="sea"&&hv(1))return R("RC","Gisteren zwaar getraind. In het seizoen houd je er een rustige dag tussen.");
  const cand=P.k=="sea"?["FA","FB"]:["LA","UA","LB","UB"],lastOf=t=>{const x=p.filter(s=>s.type==t).map(s=>s.date).sort().pop();return x?Math.min(10,diff(d,x)):10};
  const sc=cand.map(t=>{const k=TPL[t],r=Math.min(...k.g.map(g=>g=="arm"?rec[g]+30:rec[g]));let v=r+lastOf(t)*7;
   if(k.up){if(T.l>=3)v-=18;if(ys.l>=3)v-=18;if(tm.l>=3)v-=25;if(chk&&chk.arm<3)v-=40}
   if(k.low){if(T.l>=3)v+=12;if(ys.l>=3)v+=6;if(tm.l>=3)v-=8}
-  if(t=="FA"&&ys.l>=4)v+=30;const y1=on(1)&&TPL[on(1).type];if(y1&&(y1.low&&k.low||y1.up&&k.up))v-=1000;return{t,r,v}}).sort((a,b)=>b.v-a.v);
+  if(t=="FA"&&ys.l>=4)v+=30;const y1=on(1)&&traits(on(1));if(y1&&(y1.low&&k.low||y1.up&&k.up))v-=1000;return{t,r,v}}).sort((a,b)=>b.v-a.v);
  const ok=sc.find(x=>x.v>-500&&x.r>=(P.k=="sea"?45:60));
  if(!ok)return R("RC","Je spieren zijn nog niet genoeg hersteld voor een zware training.");
  const k=TPL[ok.t];why.push(k.g.filter(g=>g!="arm").map(g=>GRP[g]+" "+rec[g]+"%").join(", ")+" hersteld.");
@@ -93,9 +102,9 @@ function pick(c,d,chk){
  return R(ok.t,...why)}
 
 const ballFor=(c,want)=>{const l=String(c.profile.mb).split(/[;,\s]+(?=\d)/).map(x=>parseFloat(x.replace(",","."))).filter(x=>x>0);return l.length?l.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a):want};
-function usable(c,id){const k=EX[id];return!(c.lifts[id]&&c.lifts[id].off)&&needs(id).every(n=>c.profile.eq[n])}
-function needs(id){const k=EX[id],l={bar:"bar",plate:"bar",db:"db",cable:id=="pulldown"?"lat":"cable"}[k.load];return[...(k.need||[]),...(l?[l]:[]),...(k.m=="mb"?["mb"]:[])]}
-function maxW(c,k){return k.load=="plate"?60:k.load=="bar"?c.profile.max.bar:k.load=="db"?c.profile.max.db:c.profile.max.cable}
+function usable(c,id){const k=EX[id];return!!EX[id]&&!(c.lifts[id]&&c.lifts[id].off)&&needs(id).every(n=>c.profile.eq[n])}
+function needs(id){const k=EX[id],l={bar:"bar",plate:"bar",db:"db",cable:id=="pulldown"?"lat":"cable",aq:"aq"}[k.load];return[...(k.need||[]),...(l?[l]:[]),...(k.m=="mb"&&k.load!="aq"?["mb"]:[])]}
+function maxW(c,k){return k.load=="free"?999:k.load=="plate"?60:k.load=="bar"?c.profile.max.bar:k.load=="db"?c.profile.max.db:c.profile.max.cable}
 function stepW(c,k){return k.load=="plate"?2.5:+c.profile.step[k.load]||2.5}
 
 function item(c,st,id,role,ph,o){
@@ -109,9 +118,10 @@ function item(c,st,id,role,ph,o){
  else if(o.low){if(n>2&&role!="c")n--;rir=Math.min(4,rir+1)}
  const it={ex:id,role,rir,rest,eff:null,sets:[]};if(o.easy)it.easy=1;
  const mk=(w,r)=>{for(let i=0;i<n;i++)it.sets.push({tw:w,tr:r,w,r,d:0})};
- if(k.m=="mb"){mk(ballFor(c,k.mb),k.reps0);return it}
+ if(k.m=="mb"){mk(k.load=="aq"?+c.profile.aq||0:ballFor(c,id=="slam"&&ph=="hyp"?9:id=="shotput"&&(ph=="pow"||ph=="sea")?1:3),k.reps0);return it}
  if(k.fix){mk(0,k.fix);return it}
  if(k.m!="w"){mk(0,x.reps||k.lo+(k.m=="sec"?5:1));return it}
+ if(x.e==null){mk(0,lo);it.est=true;return it}
  let e=x.e;if(x.last&&!x.est){const g=diff(o.date,x.last);e*=g>60?.85:g>28?.9:g>14?.95:1;if(g>14)it.gap=g}
  const sp=stepW(c,k),mx=maxW(c,k),mn=k.load=="bar"?20:sp;
  if(k.reps){mk(lim(Math.floor(e/sp)*sp,mn,mx),x.est?30:40);it.est=x.est;return it}
@@ -127,28 +137,30 @@ function item(c,st,id,role,ph,o){
   const aim=Math.min(mx,Math.floor(e*.97/sp)*sp,b.w+2*sp);if(aim>=b.w+sp&&aim>w)it.sets.unshift({tw:aim,tr:1,w:aim,r:1,d:0,top:1})}
  return it}
 
+const roleOf=(id,first)=>{const k=EX[id];return k.mob?"o":k.m=="mb"&&k.load!="aq"||k.fix?"p":k.g.core>=.5?"k":k.light?"c":k.m=="w"&&k.big&&first?"m":k.m=="w"&&k.big?"s":"a"};
 const workT=it=>{const k=EX[it.ex],s=it.sets[0];return it.sets.length*((k.m=="min"?s.tr*60:(k.m=="sec"||k.reps?s.tr:Math.max(20,s.tr*4))*(k.side?2:1))+it.rest)+40};
 const mins=its=>Math.round((its.length?420:0)/60+its.reduce((a,i)=>a+workT(i)+(i.role=="m"?300:0),0)/60);
 
 function build(c,st,d,chk,typ){
- chk=chk||{};const P=pick(c,d,chk),type=typ||P.type,ph=P.P.k,dl=deload(c,d,ph),low=chk.sleep==1||chk.mus==1,T=TPL[type],o={date:d,type,easy:dl||ph=="tra",low,rec:P.rec};
+ chk=chk||{};const P=pick(c,d,chk),own=typ&&typ.startsWith("own:")?c.own.list.find(o=>o.id==typ.slice(4))||{n:"Eigen workout",ex:[]}:null,type=own?"OW":typ||P.type,ph=P.P.k,dl=deload(c,d,ph),low=chk.sleep==1||chk.mus==1,T=TPL[type],o={date:d,type,easy:dl||ph=="tra",low,rec:P.rec};
  let its=[];const used=new Set();
  for(const e of T.l){const[sl,role]=e.split(" ");let l=SLOT[sl].filter(i=>usable(c,i)&&!used.has(i));
   if(chk.arm==1){l=l.filter(i=>!EX[i].arm);if(sl=="squat"&&l.includes("goblet"))l=["goblet"]}
   if(chk.arm==2&&role=="p")l=l.filter(i=>!EX[i].arm);
   if(!l.length)continue;used.add(l[0]);const it=item(c,st,l[0],role,ph,o);it.slot=sl;its.push(it)}
- const lim_=chk.min||c.profile.min||90,cut=["fore","calf","sp","tri","carry","delt","curl","add","y","side","er","ham","rot","anti","face","thrust","split","land","lunge","jump","bug"];
+ if(own){let big=0;for(const id of own.ex){const k=EX[id];if(!k||chk.arm==1&&k.arm)continue;const r=roleOf(id,!big);if(r=="m")big=1;const it=item(c,st,id,r,ph,o);it.slot=Object.keys(SLOT).find(s=>SLOT[s][0]==id);its.push(it)}}
+ const lim_=own?1e9:chk.min||c.profile.min||90,cut=["fore","calf","sp","tri","carry","delt","curl","arot","stab","add","y","side","er","ham","rot","anti","face","thrust","split","land","lunge","jump","bug"];
  for(const s of cut){if(mins(its)<=lim_)break;its=its.filter(i=>i.slot!=s)}
  while(mins(its)>lim_&&its.some(i=>i.sets.length>2)){const i=its.reduce((a,b)=>b.sets.length>a.sets.length?b:a);i.sets.pop()}
- const why=typ&&typ!=P.type?["Zelf gekozen. Het advies was: "+TPL[P.type].n+"."]:[...P.why];
+ const why=typ&&typ!=P.type?["Zelf gekozen. Het advies was: "+TPL[P.type].n+"."].concat(own&&P.type=="RC"||own&&P.type=="RE"?[P.why[0]]:[]):[...P.why];
  if(dl)why.push("Lichtere week: je hebt drie weken stevig getraind, nu laat je het lichaam inhalen.");
  if(low)why.push("Aangepast aan hoe je je voelt: iets minder sets en meer reserve.");
- return{id:d,date:d,type,ph,deload:dl?1:0,status:"plan",chk:{...chk},why,items:its,P}}
+ return{id:d,date:d,type,...(own?{name:own.n}:{}),ph,deload:dl?1:0,status:"plan",chk:{...chk},why,items:its,P}}
 
 function week(c,d,n,startIdx){
  const cc={...c,sessions:{...c.sessions}},st=replay(c),out=[];
  for(let i=0;i<n;i++){const x=add(d,i),ex=cc.sessions[x];
-  if(ex&&(trained(ex)||ex.status=="done")){out.push({date:x,type:ex.type,done:1});continue}
+  if(ex&&(trained(ex)||ex.status=="done")){out.push({date:x,type:ex.type,name:sName(ex),done:1});continue}
   const s=build(cc,st,x,{});out.push({date:x,type:s.type,ph:s.ph,deload:s.deload});
   if(s.type!="RE")cc.sessions[x]={...s,status:"done",items:s.items.map(i=>({...i,eff:2,sets:i.sets.map(q=>({...q,d:1}))}))}}
  return out}

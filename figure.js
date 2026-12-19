@@ -28,6 +28,8 @@ function figure(id,t,cls){
  if(q=="pu")back+=`<path d="M40 2H84M42 2V-13M82 2V-13" class="leg"/>`;
  if(q=="land"){mid+=`<path d="M116 91L${r(h1[0]-2)} ${r(h1[1]-1)}" class="leg" stroke-width="3"/>`;top+=`<circle cx="${r(h1[0]+9)}" cy="${r(h1[1]+(91-h1[1])*9/(116-h1[0]))}" r="7" class="pl"/>`}
  if(q=="ball"){const fly=e>.9&&id!="slam"?10:0;top+=`<circle cx="${r(h1[0]+4+fly)}" cy="${r(h1[1]+(id=="slam"?e*8:0))}" r="6.5" class="ball"/>`}
+ if(q=="aqs")back+=`<ellipse cx="${r(sx-4)}" cy="${r(sy-1)}" rx="11" ry="8.5" class="aq"/>`;
+ if(q=="aqh")top+=`<rect x="${r(h1[0]-19)}" y="${r(h1[1]-6)}" width="38" height="14" rx="7" class="aq" transform="rotate(${r(-18*e)} ${r(h1[0])} ${r(h1[1])})"/>`;
  if(q=="bike")back+=`<circle cx="26" cy="76" r="15" class="wh"/><circle cx="92" cy="76" r="15" class="wh"/><path d="M26 76L44 56L57 78L82 50L92 76M26 76H57M44 56L82 50M38 54H50" class="leg"/>`;
  if(id=="nordic")back+=`<circle cx="36" cy="82" r="9" class="pl"/>`;
  if(id=="cossack"||id=="lateral"||k.front){}

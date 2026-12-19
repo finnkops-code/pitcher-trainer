@@ -97,22 +97,29 @@ openbook:{n:"Open book",q:"open book thoracic rotation",m:"bw",fix:8,side:1,mob:
  A:[64,82,38,82,58,84,60,86,82,86,80,87,1,1,1,1],B:[64,82,38,82,20,68,60,88,82,86,80,87,1,1,1,1]},
 h9090:{n:"90/90 hip switch",q:"90 90 hip switch mobility",m:"bw",fix:8,side:1,mob:1,g:{},why:"Vrije heuprotatie voor je stride en landing.",c:["Zit met beide knieën op 90 graden","Draai van links naar rechts","Romp zo rechtop mogelijk"],eq:"",front:1,
  A:[56,84,54,58,42,78,66,78,86,89,30,89,1,1,-1,1],B:[56,84,66,60,84,76,78,80,86,89,30,89,1,1,-1,1]},
+aqstride:{n:"Aquabag stride hold",q:"aqua bag stride stability lunge hold",m:"mb",load:"aq",reps0:6,side:1,g:{core:.5,legs:.3},why:"Je landt in je stride terwijl het water blijft bewegen. Zo leert je lichaam stilstaan op je landingsbeen.",c:["Aquabag op je schouders, sta op je achterste been","Stap uit zoals in je delivery","Houd de landing 3 seconden stil"],eq:"aqs",
+ A:[58,50,60,24,66,27,64,27,62,90,57,90,1,1,-1,-1],B:[58,62,59,36,66,39,64,39,86,90,32,89,1,1,-1,-1]},
+aqmarch:{n:"Aquabag march",q:"aqua bag marching core stability",m:"mb",load:"aq",reps:"sec",reps0:30,g:{core:.6},why:"Je romp en heupen vangen het bewegende water op, zonder zware belasting.",c:["Aquabag op je schouders","Til rustig je knie tot heuphoogte","Houd het water zo stil mogelijk"],eq:"aqs",
+ A:[58,50,60,24,66,27,64,27,62,90,57,90,1,1,-1,-1],B:[58,50,60,24,66,27,64,27,76,68,57,90,1,1,-1,-1]},
+aqrot:{n:"Aquabag rotatie",q:"aqua bag rotational swing",m:"mb",load:"aq",reps0:8,side:1,g:{core:.7},why:"Draaien en hard afremmen: dat is wat je romp doet bij je release.",c:["Aquabag aan de handvatten voor je heup","Draai vanuit je heup naar schouderhoogte","Rem het water in één keer af"],eq:"aqh",front:1,
+ A:[57,53,54,27,40,47,50,48,74,90,44,90,1,-1,1,1],B:[62,52,65,26,84,31,78,36,76,90,46,90,1,-1,1,1]},
 bike:{n:"Rustig fietsen",q:"zone 2 easy cycling",m:"min",fix:15,mob:1,g:{},why:"Doorbloeding en conditie zonder extra vermoeidheid.",c:["Tempo waarop je nog kunt praten","Binnen of buiten, beide goed","Mag ook wandelen zijn"],eq:"bike",
  A:[44,52,62,34,82,45,80,45,60,84,54,72,1,1,-1,-1],B:[44,52,62,34,82,45,80,45,54,72,60,84,1,1,-1,-1]}
 };
 // Keuze per plek in het schema: de eerste die past bij je materiaal en voorkeuren.
-const SLOT = {squat:["squat","frontsquat","goblet"],hinge:["rdl","slrdl","pullthrough"],dead:["deadlift","rdl","pullthrough"],split:["bulg","stepup","rlunge"],lunge:["rlunge","stepup","goblet"],side:["cossack"],thrust:["hipthrust","pullthrough","slrdl","slidecurl"],ham:["nordic","slidecurl"],add:["copen","sideplank"],calf:["calf"],press:["dbbench","bench","pushup"],incl:["incline","landmine","pushup"],land:["landmine","cablepress","incline"],row:["dbrow","csrow","cablerow","pullup"],row2:["cablerow","csrow","dbrow"],down:["pulldown","pullup","cablerow","dbrow"],face:["facepull","yraise"],er:["cableer","sideer"],y:["yraise","facepull"],curl:["hammer"],tri:["pushdown","pushup"],delt:["lateral"],fore:["pron"],carry:["farmer"],anti:["pallof","deadbug"],rot:["chop","pallof","deadbug"],sp:["sideplank"],slrdl:["slrdl","rdl"],scoop:["scoop"],shot:["shotput"],slam:["slam"],jump:["cmj"],bound:["bound"],broad:["broad"],book:["openbook"],hip:["h9090"],bike:["bike"],bug:["deadbug"],push:["pushup"]};
+const SLOT = {squat:["squat","frontsquat","goblet"],hinge:["rdl","slrdl","pullthrough"],dead:["deadlift","rdl","pullthrough"],split:["bulg","stepup","rlunge"],lunge:["rlunge","stepup","goblet"],side:["cossack"],thrust:["hipthrust","pullthrough","slrdl","slidecurl"],ham:["nordic","slidecurl"],add:["copen","sideplank"],calf:["calf"],press:["dbbench","bench","pushup"],incl:["incline","landmine","pushup"],land:["landmine","cablepress","incline"],row:["dbrow","csrow","cablerow","pullup"],row2:["cablerow","csrow","dbrow"],down:["pulldown","pullup","cablerow","dbrow"],face:["facepull","yraise"],er:["cableer","sideer"],y:["yraise","facepull"],curl:["hammer"],tri:["pushdown","pushup"],delt:["lateral"],fore:["pron"],carry:["farmer"],anti:["pallof","deadbug"],rot:["chop","pallof","deadbug"],sp:["sideplank"],slrdl:["slrdl","rdl"],scoop:["scoop"],shot:["shotput"],slam:["slam"],jump:["cmj"],bound:["bound"],broad:["broad"],book:["openbook"],hip:["h9090"],bike:["bike"],bug:["deadbug"],stab:["aqstride"],march:["aqmarch","sideplank"],arot:["aqrot"],push:["pushup"]};
 // rol: p power, m hoofdoefening, s tweede, a bijwerk, c cuff/arm, k core, o mobiliteit
 const TPL = {
-LA:{n:"Onderlichaam kracht",heavy:1,low:1,g:["legs","hinge"],l:["shot p","jump p","squat m","hinge s","split a","side a","add k","calf a"]},
+LA:{n:"Onderlichaam kracht",heavy:1,low:1,g:["legs","hinge"],l:["shot p","jump p","squat m","hinge s","split a","side a","add k","stab k","calf a"]},
 UA:{n:"Bovenlichaam kracht",heavy:1,up:1,g:["push","pull","arm"],l:["slam p","press m","row s","land s","down a","face c","er c","curl a","tri a"]},
 LB:{n:"Onderlichaam explosief",heavy:1,low:1,g:["hinge","legs"],l:["bound p","scoop p","dead m","lunge s","thrust a","ham k","rot k","sp k"]},
-UB:{n:"Bovenlichaam volume",heavy:1,up:1,g:["pull","push","arm"],l:["scoop p","down m","incl s","row2 s","delt a","y c","curl a","tri a","fore c","carry a"]},
+UB:{n:"Bovenlichaam volume",heavy:1,up:1,g:["pull","push","arm"],l:["scoop p","down m","incl s","row2 s","delt a","y c","arot k","curl a","tri a","fore c","carry a"]},
 FA:{n:"Full body na je start",heavy:1,g:["legs","hinge"],l:["broad p","squat m","row s","slrdl a","land a","face c","anti k"]},
 FB:{n:"Full body onderhoud",heavy:1,g:["hinge","pull"],l:["scoop p","hinge m","down s","lunge a","push a","er c","sp k"]},
-RC:{n:"Herstel en armcare",g:[],l:["bike o","book o","hip o","er c","y c","face c","fore c","bug k","sp k"]},
+RC:{n:"Herstel en armcare",g:[],l:["bike o","book o","hip o","er c","y c","face c","fore c","bug k","march k"]},
 PR:{n:"Wedstrijdklaar",g:[],l:["book o","hip o","er c","scoop p","jump p"]},
-RE:{n:"Rustdag",g:[],l:[]}
+RE:{n:"Rustdag",g:[],l:[]},
+OW:{n:"Eigen workout",g:[],l:[]}
 };
 const PH = {
 hyp:{n:"Spieropbouw",d:"Meer sets en herhalingen: massa bouwen waar je later kracht en snelheid uit haalt.",m:[4,6,8,2],s:[3,8,10,2],a:[3,10,15,1],p:3,cap:4},
@@ -122,5 +129,5 @@ sea:{n:"Seizoen",d:"Onderhoud: sterk blijven met weinig vermoeidheid, rond je we
 tra:{n:"Overgang",d:"Herstel na je seizoen met licht werk.",m:[2,8,10,4],s:[2,10,12,4],a:[2,12,15,4],p:2,cap:3}
 };
 const THR=["Niet gooien","Licht gooien","Long toss","Bullpen","Velo / maximaal"];
-const EQ={bar:"Barbell",db:"Dumbbells",cable:"Kabelstation",lat:"Lat pulldown",mb:"Medicine balls",rack:"Squatrek",bench:"Verstelbare bank",pullup:"Optrekstang"};
+const EQ={bar:"Barbell",db:"Dumbbells",cable:"Kabelstation",lat:"Lat pulldown",mb:"Medicine balls",aq:"Aquabag",rack:"Squatrek",bench:"Verstelbare bank",pullup:"Optrekstang"};
 const GRP={legs:"Benen",hinge:"Billen en hamstrings",push:"Borst en schouders",pull:"Rug",arm:"Cuff en onderarm",core:"Romp"};
