@@ -3,7 +3,7 @@
 const EX = {
 squat:{n:"Back squat",q:"barbell back squat",m:"w",load:"bar",need:["rack"],g:{legs:1,hinge:.4},rt:1.2,big:1,why:"Beenkracht is de motor van je worp: je zet af tegen de rubber en vangt jezelf op met je landingsbeen.",c:["Voeten op schouderbreedte, tenen licht naar buiten","Zak tot je heup op kniehoogte is, borst hoog","Duw de vloer weg en versnel omhoog"],eq:"barb",
  A:[58,51,60,25,65,28,65,28,62,90,58,90,1,1,-1,-1],B:[44,73,60,52,65,55,65,55,62,90,58,90,1,1,-1,-1]},
-frontsquat:{n:"Front squat",q:"barbell front squat",m:"w",load:"bar",need:["rack"],g:{legs:1,core:.3},rt:1,big:1,why:"Zware beentraining met minder druk op je schouder dan een back squat.",c:["Stang op de voorkant van je schouders","Ellebogen hoog, romp rechtop","Zak recht naar beneden"],eq:"barf",
+frontsquat:{n:"Front squat",q:"barbell front squat",m:"w",load:"bar",need:["rack"],g:{legs:1,core:.3},rt:1,big:1,why:"De hoofdsquat voor pitchers: maximale beenkracht, zonder dat je werpschouder onder de stang naar achteren gedwongen wordt.",c:["Stang op de voorkant van je schouders","Ellebogen hoog, romp rechtop","Zak recht naar beneden"],eq:"barf",
  A:[58,51,60,25,66,25,66,25,62,90,58,90,1,1,-1,-1],B:[46,73,58,50,65,50,65,50,62,90,58,90,1,1,-1,-1]},
 goblet:{n:"Goblet squat",q:"dumbbell goblet squat",m:"w",load:"db",g:{legs:.9,core:.2},rt:.42,why:"Beenkracht zonder stang op je schouders.",c:["Dumbbell verticaal tegen je borst","Ellebogen tussen je knieën","Rustig zakken, krachtig omhoog"],eq:"dbc",
  A:[58,51,60,25,68,34,68,34,62,90,58,90,1,1,-1,-1],B:[46,73,58,50,67,58,67,58,62,90,58,90,1,1,-1,-1]},
@@ -107,27 +107,29 @@ bike:{n:"Rustig fietsen",q:"zone 2 easy cycling",m:"min",fix:15,mob:1,g:{},why:"
  A:[44,52,62,34,82,45,80,45,60,84,54,72,1,1,-1,-1],B:[44,52,62,34,82,45,80,45,54,72,60,84,1,1,-1,-1]}
 };
 // Keuze per plek in het schema: de eerste die past bij je materiaal en voorkeuren.
-const SLOT = {squat:["squat","frontsquat","goblet"],hinge:["rdl","slrdl","pullthrough"],dead:["deadlift","rdl","pullthrough"],split:["bulg","stepup","rlunge"],lunge:["rlunge","stepup","goblet"],side:["cossack"],thrust:["hipthrust","pullthrough","slrdl","slidecurl"],ham:["nordic","slidecurl"],add:["copen","sideplank"],calf:["calf"],press:["dbbench","bench","pushup"],incl:["incline","landmine","pushup"],land:["landmine","cablepress","incline"],row:["dbrow","csrow","cablerow","pullup"],row2:["cablerow","csrow","dbrow"],down:["pulldown","pullup","cablerow","dbrow"],face:["facepull","yraise"],er:["cableer","sideer"],y:["yraise","facepull"],curl:["hammer"],tri:["pushdown","pushup"],delt:["lateral"],fore:["pron"],carry:["farmer"],anti:["pallof","deadbug"],rot:["chop","pallof","deadbug"],sp:["sideplank"],slrdl:["slrdl","rdl"],scoop:["scoop"],shot:["shotput"],slam:["slam"],jump:["cmj"],bound:["bound"],broad:["broad"],book:["openbook"],hip:["h9090"],bike:["bike"],bug:["deadbug"],stab:["aqstride"],march:["aqmarch","sideplank"],arot:["aqrot"],push:["pushup"]};
-// rol: p power, m hoofdoefening, s tweede, a bijwerk, c cuff/arm, k core, o mobiliteit
+const SLOT = {squat:["frontsquat","squat","goblet"],hinge:["rdl","slrdl","pullthrough"],dead:["deadlift","rdl","pullthrough"],split:["bulg","stepup","rlunge"],lunge:["rlunge","stepup","goblet"],side:["cossack"],thrust:["hipthrust","pullthrough","slrdl","slidecurl"],ham:["nordic","slidecurl"],add:["copen","sideplank"],calf:["calf"],press:["dbbench","bench","pushup"],incl:["incline","landmine","pushup"],land:["landmine","cablepress","incline"],row:["csrow","dbrow","cablerow","pullup"],row2:["cablerow","csrow","dbrow"],down:["pulldown","pullup","cablerow","dbrow"],face:["facepull","yraise"],er:["cableer","sideer"],y:["yraise","facepull"],curl:["hammer"],tri:["pushdown","pushup"],delt:["lateral"],fore:["pron"],carry:["farmer"],anti:["pallof","deadbug"],rot:["chop","pallof","deadbug"],sp:["sideplank"],slrdl:["slrdl","rdl"],scoop:["scoop"],shot:["shotput"],slam:["slam"],jump:["cmj"],bound:["bound"],broad:["broad"],book:["openbook"],hip:["h9090"],bike:["bike"],bug:["deadbug"],stab:["aqstride"],march:["aqmarch","sideplank"],arot:["aqrot"],push:["pushup"]};
+// "blok plek rol". Zelfde blokletter = superset. rol: p explosief, m hoofdlift, s zware assistentie, a spiermassa, c armcare, k romp, o mobiliteit
 const TPL = {
-LA:{n:"Onderlichaam kracht",heavy:1,low:1,g:["legs","hinge"],l:["shot p","jump p","squat m","hinge s","split a","side a","add k","stab k","calf a"]},
-UA:{n:"Bovenlichaam kracht",heavy:1,up:1,g:["push","pull","arm"],l:["slam p","press m","row s","land s","down a","face c","er c","curl a","tri a"]},
-LB:{n:"Onderlichaam explosief",heavy:1,low:1,g:["hinge","legs"],l:["bound p","scoop p","dead m","lunge s","thrust a","ham k","rot k","sp k"]},
-UB:{n:"Bovenlichaam volume",heavy:1,up:1,g:["pull","push","arm"],l:["scoop p","down m","incl s","row2 s","delt a","y c","arot k","curl a","tri a","fore c","carry a"]},
-FA:{n:"Full body na je start",heavy:1,g:["legs","hinge"],l:["broad p","squat m","row s","slrdl a","land a","face c","anti k"]},
-FB:{n:"Full body onderhoud",heavy:1,g:["hinge","pull"],l:["scoop p","hinge m","down s","lunge a","push a","er c","sp k"]},
-RC:{n:"Herstel en armcare",g:[],l:["bike o","book o","hip o","er c","y c","face c","fore c","bug k","march k"]},
-PR:{n:"Wedstrijdklaar",g:[],l:["book o","hip o","er c","scoop p","jump p"]},
+LA:{n:"Onderlichaam zwaar",sub:"Squat",heavy:1,low:1,g:["legs","hinge"],l:["A shot p","A jump p","B squat m","C hinge s","C add k","D split s","D arot k","E side a","E calf a"]},
+UA:{n:"Bovenlichaam zwaar",sub:"Press en pull",heavy:1,up:1,g:["push","pull","arm"],l:["A slam p","B press m","B down s","C land s","C row s","D face c","D er c","E curl a","E tri a"]},
+LB:{n:"Onderlichaam power",sub:"Deadlift",heavy:1,low:1,g:["hinge","legs"],l:["A bound p","A scoop p","B dead m","C lunge s","C ham k","D side s","D rot k","E thrust a","E stab k"]},
+UB:{n:"Bovenlichaam pull",sub:"Rug en massa",heavy:1,up:1,g:["pull","push","arm"],l:["A shot p","B down m","C incl s","C row2 s","D push a","D y c","E curl a","E tri a","F carry a","F fore c"]},
+FA:{n:"Full body na je start",sub:"Squat",heavy:1,g:["legs","hinge"],l:["A broad p","B squat m","C row s","C slrdl s","D land a","D face c","E anti k"]},
+FB:{n:"Full body onderhoud",sub:"Hinge",heavy:1,g:["hinge","pull"],l:["A scoop p","B hinge m","C down s","C lunge s","D push a","D er c","E sp k"]},
+RC:{n:"Herstel en armcare",sub:"Lichte dag",g:[],l:["A bike o","B book o","B hip o","C er c","C y c","D face c","D fore c","E bug k","E march k"]},
+PR:{n:"Wedstrijdklaar",g:[],l:["A book o","A hip o","B er c","C scoop p","C jump p"]},
 RE:{n:"Rustdag",g:[],l:[]},
 OW:{n:"Eigen workout",g:[],l:[]}
 };
 const PH = {
-hyp:{n:"Spieropbouw",d:"Meer sets en herhalingen: massa bouwen waar je later kracht en snelheid uit haalt.",m:[4,6,8,2],s:[3,8,10,2],a:[3,10,15,1],p:3,cap:4},
-str:{n:"Maximale kracht",d:"Zwaarder en met minder herhalingen. Je leert je spiermassa gebruiken.",m:[4,4,6,2],s:[3,6,8,2],a:[3,8,12,1],p:3,cap:4},
-pow:{n:"Kracht naar snelheid",d:"Zwaar maar fris, plus extra worpen en sprongen. Je kracht wordt snelheid.",m:[4,3,5,2],s:[3,5,8,2],a:[2,8,12,2],p:4,cap:3},
+hyp:{n:"Spieropbouw",d:"Meer sets en herhalingen: massa bouwen waar je later kracht en snelheid uit haalt.",m:[4,6,8,2],s:[4,8,10,2],a:[3,10,15,1],p:3,cap:4},
+str:{n:"Maximale kracht",d:"Zwaarder en met minder herhalingen. Je leert je spiermassa gebruiken.",m:[5,4,5,2],s:[4,6,8,2],a:[3,8,12,1],p:3,cap:4},
+pow:{n:"Kracht naar snelheid",d:"Zwaar maar fris, plus extra worpen en sprongen. Je kracht wordt snelheid.",m:[5,2,4,2],s:[3,5,6,2],a:[2,8,12,2],p:4,cap:3},
 sea:{n:"Seizoen",d:"Onderhoud: sterk blijven met weinig vermoeidheid, rond je wedstrijden gepland.",m:[3,3,5,3],s:[2,6,8,3],a:[2,8,12,3],p:2,cap:2},
 tra:{n:"Overgang",d:"Herstel na je seizoen met licht werk.",m:[2,8,10,4],s:[2,10,12,4],a:[2,12,15,4],p:2,cap:3}
 };
 const THR=["Niet gooien","Licht gooien","Long toss","Bullpen","Velo / maximaal"];
 const EQ={bar:"Barbell",db:"Dumbbells",cable:"Kabelstation",lat:"Lat pulldown",mb:"Medicine balls",aq:"Aquabag",rack:"Squatrek",bench:"Verstelbare bank",pullup:"Optrekstang"};
+// Geschat startgewicht uit een PR op een verwante lift.
+const REL={frontsquat:["squat",.8],squat:["frontsquat",1.2],rdl:["deadlift",.78],deadlift:["rdl",1.25],dbbench:["bench",.4],incline:["dbbench",.85]};
 const GRP={legs:"Benen",hinge:"Billen en hamstrings",push:"Borst en schouders",pull:"Rug",arm:"Cuff en onderarm",core:"Romp"};

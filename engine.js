@@ -6,6 +6,7 @@ const doneSets=it=>it.sets.filter(s=>s.d&&s.r>0);
 const clean=(t,n)=>String(t??"").replace(/'/g,"’").replace(/[<>&"`]/g,"").replace(/\s+/g," ").trim().slice(0,n||50);
 // Eigen oefeningen worden gewone oefeningen; eigen workouts krijgen hun zwaarte uit wat je echt deed.
 function reg(c){if(c.profile.mb=="3, 5")c.profile.mb="1, 3, 9";
+ if(c.profile.eqv!=2){const q=c.profile.eq;for(const k of["bar","db","cable","lat","mb","aq"])q[k]=1;if(!q.rack&&!q.bench){q.rack=q.bench=1;q.pullup=0}c.profile.eqv=2}
  for(const o of c.own.ex){const n=clean(o.n)||"Eigen oefening",g=GRP[o.g]?o.g:"core";EX[o.id]={n,q:n,m:["w","bw","sec"].includes(o.m)?o.m:"w",load:o.m=="w"?"free":undefined,lo:o.m=="sec"?20:6,hi:o.m=="sec"?90:30,g:{[g]:1},arm:["push","pull","arm"].includes(g)?1:0,light:g=="arm"||g=="core"?1:0,own:1,why:"Je eigen oefening.",c:[],eq:"",A:[58,50,60,24,63,48,60,48,64,90,56,90,1,1,-1,-1],B:[58,50,60,24,78,14,74,14,64,90,56,90,1,1,-1,-1]}}}
 const sName=s=>s.type=="OW"&&s.name?clean(s.name):TPL[s.type].n;
 function traits(s){const T=TPL[s.type]||{};if(s.type!="OW")return T;let l=0,u=0,h=0;for(const i of s.items){const k=EX[i.ex];if(!k||k.light||k.mob)continue;const n=doneSets(i).length||(s.status=="plan"?i.sets.length:0);l+=n*((k.g.legs||0)+(k.g.hinge||0));u+=n*((k.g.push||0)+(k.g.pull||0));if(k.m=="w")h+=n}return{heavy:h>=8,low:l>=6,up:u>=6}}
@@ -122,7 +123,7 @@ function item(c,st,id,role,ph,o){
  if(k.fix){mk(0,k.fix);return it}
  if(k.m!="w"){mk(0,x.reps||k.lo+(k.m=="sec"?5:1));return it}
  if(x.e==null){mk(0,lo);it.est=true;return it}
- let e=x.e;if(x.last&&!x.est){const g=diff(o.date,x.last);e*=g>60?.85:g>28?.9:g>14?.95:1;if(g>14)it.gap=g}
+ let e=x.e;const rl=REL[id];if(x.est&&rl&&!st[rl[0]].est)e=st[rl[0]].e*rl[1];if(x.last&&!x.est){const g=diff(o.date,x.last);e*=g>60?.85:g>28?.9:g>14?.95:1;if(g>14)it.gap=g}
  const sp=stepW(c,k),mx=maxW(c,k),mn=k.load=="bar"?20:sp;
  if(k.reps){mk(lim(Math.floor(e/sp)*sp,mn,mx),x.est?30:40);it.est=x.est;return it}
  let w=Math.floor(e/f1(lo+rir)/sp+1e-6)*sp;it.est=x.est;
@@ -134,23 +135,26 @@ function item(c,st,id,role,ph,o){
  // PR-poging
  const b=x.best;
  if(role=="m"&&k.load=="bar"&&k.big&&b&&x.hist.length>=4&&!x.est&&!o.easy&&!o.low&&["str","pow"].includes(ph)&&o.rec[Object.keys(k.g)[0]]>=80&&(!x.tried||diff(o.date,x.tried)>=21)){
-  const aim=Math.min(mx,Math.floor(e*.97/sp)*sp,b.w+2*sp);if(aim>=b.w+sp&&aim>w)it.sets.unshift({tw:aim,tr:1,w:aim,r:1,d:0,top:1})}
+  const aim=Math.min(mx,Math.floor(e*.95/sp)*sp);if(aim>=b.w+sp&&aim>w)it.sets.unshift({tw:aim,tr:1,w:aim,r:1,d:0,top:1})}
  return it}
 
 const roleOf=(id,first)=>{const k=EX[id];return k.mob?"o":k.m=="mb"&&k.load!="aq"||k.fix?"p":k.g.core>=.5?"k":k.light?"c":k.m=="w"&&k.big&&first?"m":k.m=="w"&&k.big?"s":"a"};
+// Letters per blok: A1 en A2 wissel je af, met kortere rust.
+function label(its){const g=[...new Set(its.map(i=>i.bl))];for(const i of its){if(!i.bl)continue;const m=its.filter(q=>q.bl==i.bl);i.lab="ABCDEFGH"[g.indexOf(i.bl)]+(m.length>1?m.indexOf(i)+1:"");i.r0=i.r0||i.rest;i.rest=m.length>1&&i.role!="m"&&i.role!="o"?Math.min(i.r0,i.role=="s"?75:i.role=="a"?60:45):i.r0}}
 const workT=it=>{const k=EX[it.ex],s=it.sets[0];return it.sets.length*((k.m=="min"?s.tr*60:(k.m=="sec"||k.reps?s.tr:Math.max(20,s.tr*4))*(k.side?2:1))+it.rest)+40};
 const mins=its=>Math.round((its.length?420:0)/60+its.reduce((a,i)=>a+workT(i)+(i.role=="m"?300:0),0)/60);
 
 function build(c,st,d,chk,typ){
  chk=chk||{};const P=pick(c,d,chk),own=typ&&typ.startsWith("own:")?c.own.list.find(o=>o.id==typ.slice(4))||{n:"Eigen workout",ex:[]}:null,type=own?"OW":typ||P.type,ph=P.P.k,dl=deload(c,d,ph),low=chk.sleep==1||chk.mus==1,T=TPL[type],o={date:d,type,easy:dl||ph=="tra",low,rec:P.rec};
  let its=[];const used=new Set();
- for(const e of T.l){const[sl,role]=e.split(" ");let l=SLOT[sl].filter(i=>usable(c,i)&&!used.has(i));
+ for(const e of T.l){const[bl,sl,role]=e.split(" ");let l=SLOT[sl].filter(i=>usable(c,i)&&!used.has(i));
   if(chk.arm==1){l=l.filter(i=>!EX[i].arm);if(sl=="squat"&&l.includes("goblet"))l=["goblet"]}
   if(chk.arm==2&&role=="p")l=l.filter(i=>!EX[i].arm);
-  if(!l.length)continue;used.add(l[0]);const it=item(c,st,l[0],role,ph,o);it.slot=sl;its.push(it)}
+  if(!l.length)continue;used.add(l[0]);const it=item(c,st,l[0],role,ph,o);it.slot=sl;it.bl=bl;its.push(it)}
+ label(its);
  if(own){let big=0;for(const id of own.ex){const k=EX[id];if(!k||chk.arm==1&&k.arm)continue;const r=roleOf(id,!big);if(r=="m")big=1;const it=item(c,st,id,r,ph,o);it.slot=Object.keys(SLOT).find(s=>SLOT[s][0]==id);its.push(it)}}
  const lim_=own?1e9:chk.min||c.profile.min||90,cut=["fore","calf","sp","tri","carry","delt","curl","arot","stab","add","y","side","er","ham","rot","anti","face","thrust","split","land","lunge","jump","bug"];
- for(const s of cut){if(mins(its)<=lim_)break;its=its.filter(i=>i.slot!=s)}
+ for(const s of cut){if(mins(its)<=lim_)break;its=its.filter(i=>i.slot!=s);label(its)}
  while(mins(its)>lim_&&its.some(i=>i.sets.length>2)){const i=its.reduce((a,b)=>b.sets.length>a.sets.length?b:a);i.sets.pop()}
  const why=typ&&typ!=P.type?["Zelf gekozen. Het advies was: "+TPL[P.type].n+"."].concat(own&&P.type=="RC"||own&&P.type=="RE"?[P.why[0]]:[]):[...P.why];
  if(dl)why.push("Lichtere week: je hebt drie weken stevig getraind, nu laat je het lichaam inhalen.");
