@@ -1,5 +1,5 @@
 // Trainingslogica. Alles is afgeleid van wat je logt, dus een correctie achteraf werkt overal door.
-const DEF={profile:{bw:null,velo:91,goal:95,min:90,eq:{bar:1,db:1,cable:1,lat:1,mb:1,aq:1,rack:1,bench:1,pullup:0},max:{bar:120,db:40,cable:100},step:{bar:2.5,db:2,cable:2.5},mb:"1, 3, 9",aq:10,phase:"auto",setup:0},lifts:{},games:{list:[]},throws:{week:{},over:{}},logs:{velo:[],bw:[]},own:{list:[],ex:[],acts:[]},bp:{list:[],player:"",sync:0}};
+const DEF={profile:{bw:null,velo:91,goal:95,min:90,eq:{bar:1,db:1,cable:1,lat:1,mb:1,aq:1,rack:1,bench:1,pullup:0},max:{bar:120,db:40,cable:100},step:{bar:2.5,db:2,cable:2.5},mb:"1, 3, 9",aq:10,phase:"auto",setup:0},lifts:{},games:{list:[]},throws:{week:{},over:{}},logs:{velo:[],bw:[]},own:{list:[],ex:[],acts:[]},bp:{list:[],player:"",sync:0},pens:{}};
 const pad=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),dt=s=>{const[a,b,c]=s.split("-");return new Date(+a,b-1,+c,12)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)},diff=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
 const f1=(n)=>1+(Math.max(1,n)-1)/30, e1=(w,n)=>w*f1(n), lim=(x,a,b)=>Math.min(b,Math.max(a,x));
 const doneSets=it=>it.sets.filter(s=>s.d&&s.r>0);
@@ -45,12 +45,22 @@ function replay(c){
 function throwLvl(c,d){
  const g=c.games.list.filter(g=>g.date==d);let l=c.throws.over[d]!=null?+c.throws.over[d]:+(c.throws.week[dt(d).getDay()]||0),game=null;
  for(const x of g){if(x.role=="start"){l=5;game=x}else if(x.role=="maybe"){l=Math.max(l,4);game=game||x}}
- const B=(c.bp&&c.bp.list||[]).filter(x=>x.date==d);for(const x of B)l=Math.max(l,x.kind=="gm"?5:x.kind=="is"?4:3);
+ const B=bpAll(c).filter(x=>x.date==d);for(const x of B)l=Math.max(l,x.kind=="gm"?5:x.kind=="is"?4:3);
  return{l,game,any:g,bp:B}}
+
+// ---- Gooisessies op de telefoon
+const PT={FB:"Fastball",SI:"Sinker",CT:"Cutter",SL:"Slider",SW:"Sweeper",CB:"Curveball",CH:"Changeup",SP:"Splitter",KN:"Knuckleball"};
+const PCOL={FB:"#d62828",SI:"#f77f00",CT:"#9c6644",SL:"#2a9d8f",SW:"#06b28a",CB:"#5a3ad1",CH:"#3a86ff",SP:"#9d4edd",KN:"#6c757d"};
+const TK={bp:"Bullpen",sim:"Bullpen met counts",gm:"Wedstrijd"};
+const _ba=new WeakMap();
+// Alle gooisessies: eigen (telefoon) plus opgehaald van de teamtablet, als samenvatting.
+function bpAll(c){const P=c.pens||{},key=(c._pv||0)+"|"+Object.keys(P).length+"|"+(c.bp?c.bp.list.length+":"+c.bp.sync:""),h=_ba.get(P);if(h&&h.key==key&&h.bp===c.bp)return h.v;
+ const own=Object.values(P).filter(s=>s&&Array.isArray(s.pitches)&&s.pitches.length).map(s=>({...bpSum({...s,kind:s.kind=="gm"?"gm":"bp"}),own:1,pk:s.kind})),ids=new Set(own.map(x=>x.id));
+ const v=own.concat((c.bp&&c.bp.list||[]).filter(x=>!ids.has(x.id))).sort((a,b)=>a.t-b.t);_ba.set(P,{key,bp:c.bp,v});return v}
 
 // ---- Twins Bullpen: belasting van gelogde bullpens en verbanden met je training
 const BPK={bp:"Bullpen",is:"Intersquad",gm:"Wedstrijd"};
-const bpBest=c=>Math.max(+c.profile.velo||0,...c.logs.velo.map(v=>+v.v||0),...c.bp.list.map(x=>+x.vm||0));
+const bpBest=c=>Math.max(+c.profile.velo||0,...c.logs.velo.map(v=>+v.v||0),...bpAll(c).map(x=>+x.vm||0));
 function bpLoad(c,B){const best=bpBest(c);let u=0;for(const x of B){let f=x.kind=="gm"?1.3:x.kind=="is"?1.15:1;if(x.va&&best)f=lim(1+(x.va-(best-5))*.06,.75,1.35)*(x.kind=="gm"?1.1:1);u+=(+x.n||0)*f}
  const k=lim(u/32,.3,2.5);return{arm:34*k,pull:18*k,legs:10*k,hinge:10*k}}
 function bpSum(s){const all=s.pitches.filter(p=>p&&isFinite(+p.x)),reg=s.excl?[]:all.filter(p=>!p.f),use=reg.length?reg:all,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,r1=x=>x==null?null:Math.round(x*10)/10,
@@ -60,12 +70,12 @@ const FAC=[{k:"lo",n:"Benen moe",d:"benen onder 75% hersteld",A:r=>r.lo<75,B:r=>
  {k:"yl",n:"Zware beentraining de dag ervoor",A:r=>r.yl,B:r=>!r.yl&&!r.yu},{k:"yu",n:"Zware bovenlichaamtraining de dag ervoor",A:r=>r.yu,B:r=>!r.yl&&!r.yu},{k:"sd",n:"Eerst krachttraining, dezelfde dag",A:r=>r.sd,B:r=>!r.sd}];
 const MET=[["va","snelheid",.7,"mph","hoger","lager"],["acc","accuratesse",4,"punten","hoger","lager"],["sp","strike%",5,"procentpunt","hoger","lager"]];
 const _bi=new WeakMap();
-function bpIns(c){const L=(c.bp&&c.bp.list||[]).filter(x=>!x.ex&&x.nr>=8),last=L.reduce((a,x)=>x.date>a?x.date:a,""),key=L.length+"|"+Object.values(c.sessions).filter(s=>s.date<=last&&trained(s)).length+"|"+c.own.acts.length,h=c.bp&&_bi.get(c.bp);
+function bpIns(c){const all=bpAll(c),L=all.filter(x=>!x.ex&&x.nr>=8),last=L.reduce((a,x)=>x.date>a?x.date:a,""),key=L.length+"|"+Object.values(c.sessions).filter(s=>s.date<=last&&trained(s)).length+"|"+c.own.acts.length,h=_bi.get(all);
  if(h&&h.key==key)return h.v;
  const S=Object.values(c.sessions).filter(trained),rows=L.map(x=>{const r=recovery(c,x.date),y=S.find(s=>s.date==add(x.date,-1)),Y=y?traits(y):{};return{...x,lo:(r.legs+r.hinge)/2,up:(r.push+r.pull)/2,arm:r.arm,yl:Y.heavy&&Y.low?1:0,yu:Y.heavy&&Y.up?1:0,sd:S.some(s=>s.date==x.date&&(s.ts||0)<x.t)?1:0}});
  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,hurt={},res=FAC.map(f=>{const A=rows.filter(f.A),B=rows.filter(f.B),m=MET.map(([k,n,th,u,up,dn])=>{const a=A.map(r=>r[k]).filter(v=>v!=null),b=B.map(r=>r[k]).filter(v=>v!=null);if(a.length<3||b.length<3)return{k,n,u,up,dn,na:a.length,nb:b.length};const df=mean(a)-mean(b);return{k,n,u,up,dn,na:a.length,nb:b.length,df,sig:Math.abs(df)>=th}});
   if(m.some(x=>x.sig&&x.df<0))hurt[f.k]=1;return{...f,nA:A.length,nB:B.length,m}});
- const v={rows,res,hurt,n:L.length};if(c.bp)_bi.set(c.bp,{key,v});return v}
+ const v={rows,res,hurt,n:L.length};_bi.set(all,{key,v});return v}
 
 function phase(c,d){
  const P=(k,why,left)=>({k,why,left});
