@@ -1,5 +1,5 @@
 // Trainingslogica. Alles is afgeleid van wat je logt, dus een correctie achteraf werkt overal door.
-const DEF={profile:{bw:null,velo:91,goal:95,min:90,eq:{bar:1,db:1,cable:1,lat:1,mb:1,aq:1,rack:1,bench:1,pullup:0},max:{bar:120,db:40,cable:100},step:{bar:2.5,db:2,cable:2.5},mb:"1, 3, 9",aq:10,phase:"auto",setup:0},lifts:{},games:{list:[]},throws:{week:{},over:{}},logs:{velo:[],bw:[]},own:{list:[],ex:[],acts:[]},bp:{list:[],player:"",sync:0},pens:{}};
+const DEF={profile:{bw:null,velo:91,goal:95,min:90,eq:{bar:1,db:1,cable:1,lat:1,mb:1,aq:1,rack:1,bench:1,pullup:0},max:{bar:120,db:40,cable:100},step:{bar:2.5,db:2,cable:2.5},mb:"1, 3, 9",aq:10,phase:"auto",setup:0},lifts:{},games:{list:[]},throws:{week:{},over:{},lt:[],ctp:null},logs:{velo:[],bw:[],chk:{},health:{}},own:{list:[],ex:[],acts:[]},bp:{list:[],player:"",sync:0},pens:{}};
 const pad=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),dt=s=>{const[a,b,c]=s.split("-");return new Date(+a,b-1,+c,12)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)},diff=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
 const f1=(n)=>1+(Math.max(1,n)-1)/30, e1=(w,n)=>w*f1(n), lim=(x,a,b)=>Math.min(b,Math.max(a,x));
 const doneSets=it=>it.sets.filter(s=>s.d&&s.r>0);
@@ -45,19 +45,35 @@ function replay(c){
 function throwLvl(c,d){
  const g=c.games.list.filter(g=>g.date==d);let l=c.throws.over[d]!=null?+c.throws.over[d]:+(c.throws.week[dt(d).getDay()]||0),game=null;
  for(const x of g){if(x.role=="start"){l=5;game=x}else if(x.role=="maybe"){l=Math.max(l,4);game=game||x}}
- const B=bpAll(c).filter(x=>x.date==d);for(const x of B)l=Math.max(l,x.kind=="gm"?5:x.kind=="is"?4:3);
- return{l,game,any:g,bp:B}}
+ const B=bpAll(c).filter(x=>x.date==d),LT=(c.throws.lt||[]).filter(x=>x.date==d);for(const x of LT)l=Math.max(l,+x.rpe>=8||+x.dist>=60?3:2);for(const x of B)l=Math.max(l,x.kind=="gm"?5:x.kind=="is"?4:3);
+ return{l,game,any:g,bp:B,lt:LT}}
 
 // ---- Gooisessies op de telefoon
 const PT={FB:"Fastball",SI:"Sinker",CT:"Cutter",SL:"Slider",SW:"Sweeper",CB:"Curveball",CH:"Changeup",SP:"Splitter",KN:"Knuckleball"};
 const PCOL={FB:"#d62828",SI:"#f77f00",CT:"#9c6644",SL:"#2a9d8f",SW:"#06b28a",CB:"#5a3ad1",CH:"#3a86ff",SP:"#9d4edd",KN:"#6c757d"};
-const TK={bp:"Bullpen",sim:"Bullpen met counts",gm:"Wedstrijd"};
+const TK={bp:"Bullpen",sim:"Bullpen met counts",gm:"Wedstrijd",ct:"Command-test"};
 const _ba=new WeakMap();
 // Alle gooisessies: eigen (telefoon) plus opgehaald van de teamtablet, als samenvatting.
 function bpAll(c){const P=c.pens||{},key=(c._pv||0)+"|"+Object.keys(P).length+"|"+(c.bp?c.bp.list.length+":"+c.bp.sync:""),h=_ba.get(P);if(h&&h.key==key&&h.bp===c.bp)return h.v;
  const own=Object.values(P).filter(s=>s&&Array.isArray(s.pitches)&&s.pitches.length).map(s=>({...bpSum({...s,kind:s.kind=="gm"?"gm":"bp"}),own:1,pk:s.kind})),ids=new Set(own.map(x=>x.id));
  const v=own.concat((c.bp&&c.bp.list||[]).filter(x=>!ids.has(x.id))).sort((a,b)=>a.t-b.t);_ba.set(P,{key,bp:c.bp,v});return v}
 
+// ---- Armbelasting: worpen van de laatste 7 dagen tegen het weekgemiddelde van de 4 weken ervoor
+function dayLoad(c,d){let n=0;for(const x of bpAll(c))if(x.date==d)n+=x.n*(x.int?Math.max(.5,x.int/100):1);for(const t of c.throws.lt||[])if(t.date==d)n+=t.n*lim((+t.rpe||5)/10,.3,1);return n}
+function wLoad(c,d){let a=0,ch=0,first=null;for(let i=0;i<28;i++){const x=dayLoad(c,add(d,-i));if(i<7)a+=x;ch+=x;if(x)first=i}
+ const wk=ch/4,ok=first!=null&&first>=13&&wk>=20;return{a:Math.round(a),wk:Math.round(wk),r:ok?a/wk:null,hi:ok&&a/wk>1.3&&a>=40}}
+// ---- Command-test: vaste locaties, advies wanneer
+const CTL=[["Hoog arm-side",3.5,4],["Hoog glove-side",13.5,4],["Laag arm-side",3.5,18],["Laag glove-side",13.5,18],["Laag midden",8.5,18.5]];
+function ctPlan(c){const H=c.profile.hand=="L"?"L":"R",A=(c.profile.ars&&c.profile.ars.length?c.profile.ars:["FB","CH","SL"]).slice(0,3),L=[];
+ const pts=[...A,A[0]].slice(0,4);for(const t of pts)for(const[n,x,y]of CTL)L.push({t,n,x:H=="R"?x:17-x,y});
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=L.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}
+function ctLast(c){const l=Object.values(c.pens||{}).filter(s=>s.kind=="ct"&&s.status=="done").map(s=>iso(new Date(s.date))).sort();return l[l.length-1]||null}
+function ctOk(c,d,chk0){const T=throwLvl(c,d),tm=throwLvl(c,add(d,1));if(T.game||tm.game||T.l<2||T.l>3)return false;if(wLoad(c,d).hi)return false;if(d==iso(new Date())){const r=recovery(c,d,chk0);if(r.arm<70||chk0&&chk0.arm&&chk0.arm<3)return false}return true}
+function ctAdvice(c,d,chk0){const L=ctLast(c),due=L?add(L,14):d,from=due>d?due:d;for(let i=0;i<14;i++){const x=add(from,i);if(ctOk(c,x,i==0&&x==d?chk0:null))return{date:x,due,last:L}}return{date:null,due,last:L}}
+// Gezondheid en check-in rond een gooidag: slaap (1 slecht, 3 goed), HRV t.o.v. eigen gemiddelde, armgevoel, belasting.
+function hRow(c,d){const H=c.logs.health||{},K=c.logs.chk||{},h=H[d],k=K[d]||{};let sl=null;if(h&&+h.s>0)sl=+h.s<6.5?1:+h.s>=7.5?3:2;else if(k.sleep)sl=k.sleep;
+ let hrv=null;if(h&&+h.hrv>0){const p=[];for(let i=1;i<=30;i++){const q=H[add(d,-i)];if(q&&+q.hrv>0)p.push(+q.hrv)}if(p.length>=5)hrv=+h.hrv/(p.reduce((a,b)=>a+b,0)/p.length)}
+ return{sl,hrv,ac:k.arm||null,wr:wLoad(c,add(d,-1)).r}}
 // ---- Twins Bullpen: belasting van gelogde bullpens en verbanden met je training
 const BPK={bp:"Bullpen",is:"Intersquad",gm:"Wedstrijd"};
 const bpBest=c=>Math.max(+c.profile.velo||0,...c.logs.velo.map(v=>+v.v||0),...bpAll(c).map(x=>+x.vm||0));
@@ -66,13 +82,13 @@ function bpLoad(c,B){const best=bpBest(c);let u=0;for(const x of B){let f=x.kind
 function bpSum(s){const all=s.pitches.filter(p=>p&&isFinite(+p.x)),reg=s.excl?[]:all.filter(p=>!p.f),use=reg.length?reg:all,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,r1=x=>x==null?null:Math.round(x*10)/10,
  t=use.filter(p=>p.tx!=null&&isFinite(+p.tx)),ds=t.map(p=>Math.hypot(p.x-p.tx,p.y-p.ty)),V=a=>a.map(p=>+p.v).filter(v=>v>40&&v<110),va=V(use),vm=V(all),d=new Date(s.date);
  return{id:clean(s.id,40),date:iso(d),t:+d||0,kind:BPK[s.kind]?s.kind:"bp",n:all.length,nr:reg.length,ex:s.excl?1:0,acc:r1(avg(ds.map(x=>Math.max(0,Math.min(100,100*(1-(x-2)/12)))))),hit:t.length?r1(ds.filter(x=>x<=6).length/t.length*100):null,sp:use.length?r1(use.filter(p=>p.r!="B").length/use.length*100):null,va:+s.int&&+s.int<90?null:r1(avg(va)),vr:r1(avg(va)),int:+s.int||null,vm:vm.length?Math.max(...vm):null,foc:clean(s.focus,80)}}
-const FAC=[{k:"lo",n:"Benen moe",d:"benen onder 75% hersteld",A:r=>r.lo<75,B:r=>r.lo>=85},{k:"up",n:"Bovenlichaam belast",d:"borst en rug onder 75% hersteld",A:r=>r.up<75,B:r=>r.up>=85},{k:"arm",n:"Werparm nog niet hersteld",d:"arm onder 60% hersteld",A:r=>r.arm<60,B:r=>r.arm>=85},
+const FAC=[{k:"sl",n:"Slecht geslapen",d:"minder dan 6,5 uur slaap of slecht in je check-in",A:r=>r.sl==1,B:r=>r.sl==3},{k:"hrv",n:"HRV lager dan normaal",d:"HRV 10% of meer onder je gemiddelde",A:r=>r.hrv!=null&&r.hrv<.9,B:r=>r.hrv!=null&&r.hrv>=1},{k:"ac",n:"Werparm gevoelig bij de check-in",A:r=>r.ac&&r.ac<=2,B:r=>r.ac==3},{k:"wr",n:"Veel meer gegooid dan normaal",d:"in de 7 dagen ervoor 30% boven je weekgemiddelde",A:r=>r.wr!=null&&r.wr>1.3,B:r=>r.wr!=null&&r.wr<=1.1},{k:"lo",n:"Benen moe",d:"benen onder 75% hersteld",A:r=>r.lo<75,B:r=>r.lo>=85},{k:"up",n:"Bovenlichaam belast",d:"borst en rug onder 75% hersteld",A:r=>r.up<75,B:r=>r.up>=85},{k:"arm",n:"Werparm nog niet hersteld",d:"arm onder 60% hersteld",A:r=>r.arm<60,B:r=>r.arm>=85},
  {k:"yl",n:"Zware beentraining de dag ervoor",A:r=>r.yl,B:r=>!r.yl&&!r.yu},{k:"yu",n:"Zware bovenlichaamtraining de dag ervoor",A:r=>r.yu,B:r=>!r.yl&&!r.yu},{k:"sd",n:"Eerst krachttraining, dezelfde dag",A:r=>r.sd,B:r=>!r.sd}];
 const MET=[["va","snelheid",.7,"mph","hoger","lager"],["acc","accuratesse",4,"punten","hoger","lager"],["sp","strike%",5,"procentpunt","hoger","lager"]];
 const _bi=new WeakMap();
 function bpIns(c){const all=bpAll(c),L=all.filter(x=>!x.ex&&x.nr>=8),last=L.reduce((a,x)=>x.date>a?x.date:a,""),key=L.length+"|"+Object.values(c.sessions).filter(s=>s.date<=last&&trained(s)).length+"|"+c.own.acts.length,h=_bi.get(all);
  if(h&&h.key==key)return h.v;
- const S=Object.values(c.sessions).filter(trained),rows=L.map(x=>{const r=recovery(c,x.date),y=S.find(s=>s.date==add(x.date,-1)),Y=y?traits(y):{};return{...x,lo:(r.legs+r.hinge)/2,up:(r.push+r.pull)/2,arm:r.arm,yl:Y.heavy&&Y.low?1:0,yu:Y.heavy&&Y.up?1:0,sd:S.some(s=>s.date==x.date&&(s.ts||0)<x.t)?1:0}});
+ const S=Object.values(c.sessions).filter(trained),rows=L.map(x=>{const r=recovery(c,x.date),y=S.find(s=>s.date==add(x.date,-1)),Y=y?traits(y):{};return{...x,lo:(r.legs+r.hinge)/2,up:(r.push+r.pull)/2,arm:r.arm,yl:Y.heavy&&Y.low?1:0,yu:Y.heavy&&Y.up?1:0,sd:S.some(s=>s.date==x.date&&(s.ts||0)<x.t)?1:0,...hRow(c,x.date)}});
  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,hurt={},res=FAC.map(f=>{const A=rows.filter(f.A),B=rows.filter(f.B),m=MET.map(([k,n,th,u,up,dn])=>{const a=A.map(r=>r[k]).filter(v=>v!=null),b=B.map(r=>r[k]).filter(v=>v!=null);if(a.length<3||b.length<3)return{k,n,u,up,dn,na:a.length,nb:b.length};const df=mean(a)-mean(b);return{k,n,u,up,dn,na:a.length,nb:b.length,df,sig:Math.abs(df)>=th}});
   if(m.some(x=>x.sig&&x.df<0))hurt[f.k]=1;return{...f,nA:A.length,nB:B.length,m}});
  const v={rows,res,hurt,n:L.length};_bi.set(all,{key,v});return v}
@@ -100,7 +116,7 @@ function recovery(c,d,chk){
   for(const it of s.items){const k=EX[it.ex];if(!k)continue;const q=doneSets(it).length*8*(it.eff!=null&&it.eff<=0?1.25:1)*(it.easy?.7:1)*(k.light?.4:1);for(const g in k.g)f[g]+=q*k.g[g]*Math.pow(.5,n/(g=="arm"?1.2:1))}}
  for(const a of c.own.acts){const n=diff(d,a.date);if(n<0||n>6)continue;const q=Math.min(85,(+a.min||0)/60*[0,12,28,50][a.i]);for(const g of a.g)if(g in f)f[g]+=q*Math.pow(.5,n)}
  const T=[{},{arm:4},{arm:16,pull:8},{arm:34,pull:18,legs:10,hinge:10},{arm:48,pull:26,legs:15,hinge:15},{arm:62,pull:36,legs:22,hinge:24}];
- for(let n=1;n<7;n++){const th=throwLvl(c,add(d,-n)),t=th.bp.length?bpLoad(c,th.bp):T[th.l];for(const g in t)f[g]+=t[g]*Math.pow(.5,n-.5)}
+ for(let n=1;n<7;n++){const th=throwLvl(c,add(d,-n)),t=th.bp.length||th.lt.length?bpLoad(c,[...th.bp,...th.lt.map(x=>({kind:"bp",n:x.n*.6,int:lim((+x.rpe||5)*10,30,100)}))]):T[th.l];for(const g in t)f[g]+=t[g]*Math.pow(.5,n-.5)}
  const m=chk&&chk.mus==1?1.35:1,r={};
  for(const g in f)r[g]=Math.round(100-Math.min(100,f[g]*m));
  if(chk&&chk.arm==2)r.arm=Math.max(0,r.arm-25);if(chk&&chk.arm==1)r.arm=0;
@@ -114,13 +130,13 @@ function pick(c,d,chk){
  if(run>=6)return R("RE","Je hebt 6 dagen achter elkaar getraind. Vandaag groei je door te rusten.");
  if(tired)return R("RC","Je hebt vandaag al een zware activiteit gedaan. Houd het hierbij of doe alleen licht werk.");
  if(tm.game)return R("RC","Morgen wedstrijd: vandaag fris blijven.");
- let h7=0;for(let n=1;n<7;n++)if(hv(n))h7++;const two=hv(1)&&hv(2);
+ const W=wLoad(c,add(d,-1)),wHi=W.hi;let h7=0;for(let n=1;n<7;n++)if(hv(n))h7++;const two=hv(1)&&hv(2);
  if(h7>=ph.cap)return R("RC","Je hebt deze week al "+h7+" zware trainingen gedaan. Dat is genoeg prikkel voor deze fase.");
  if(two)return R("RC","Twee zware dagen achter elkaar gehad. Vandaag licht, zodat je morgen weer kunt knallen.");
  if(P.k=="sea"&&hv(1))return R("RC","Gisteren zwaar getraind. In het seizoen houd je er een rustige dag tussen.");
  const cand=P.k=="sea"?["FA","FB"]:["LA","UA","LB","UB"],lastOf=t=>{const x=p.filter(s=>s.type==t).map(s=>s.date).sort().pop();return x?Math.min(10,diff(d,x)):10};
  const sc=cand.map(t=>{const k=TPL[t],r=Math.min(...k.g.map(g=>g=="arm"?rec[g]+30:rec[g]));let v=r+lastOf(t)*7;
-  if(k.up){if(T.l>=3)v-=18;if(ys.l>=3)v-=18;if(tm.l>=3)v-=hUp?60:25;if(chk&&chk.arm<3)v-=40}
+  if(k.up){if(wHi)v-=40;if(T.l>=3)v-=18;if(ys.l>=3)v-=18;if(tm.l>=3)v-=hUp?60:25;if(chk&&chk.arm<3)v-=40}
   if(k.low){if(T.l>=3)v+=12;if(ys.l>=3)v+=6;if(tm.l>=3)v-=hLo?60:8}
   if(t=="FA"&&ys.l>=4)v+=30;const y1=on(1)&&traits(on(1));if(y1&&(y1.low&&k.low||y1.up&&k.up))v-=1000;return{t,r,v}}).sort((a,b)=>b.v-a.v);
  const ok=sc.find(x=>x.v>-500&&x.r>=(P.k=="sea"?45:60));
@@ -131,6 +147,7 @@ function pick(c,d,chk){
  else if(T.l>=2)why.push("Gooi eerst, doe daarna je krachttraining.");
  if(k.low&&tm.l>=3)why.push("Morgen gooi je hard, houd je aan het voorgeschreven gewicht.");
  if(tm.l>=3&&hLo&&!k.low)why.push("Morgen gooi je. Uit je bullpens blijkt dat je slechter gooit na zware beentraining, dus vandaag niet zwaar op je benen.");
+ if(wHi&&!k.up)why.push("Je gooit de afgelopen week "+Math.round((W.r-1)*100)+"% meer dan normaal. Je bovenlichaam en arm krijgen daarom wat rust.");
  if(tm.l>=3&&hUp&&!k.up)why.push("Morgen gooi je. Uit je bullpens blijkt dat je slechter gooit met een belast bovenlichaam, dus vandaag geen zware bovenlichaamtraining.");
  return R(ok.t,...why)}
 
