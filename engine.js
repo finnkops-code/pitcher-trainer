@@ -61,11 +61,11 @@ function bpAll(c){const P=c.pens||{},key=(c._pv||0)+"|"+Object.keys(P).length+"|
 // ---- Twins Bullpen: belasting van gelogde bullpens en verbanden met je training
 const BPK={bp:"Bullpen",is:"Intersquad",gm:"Wedstrijd"};
 const bpBest=c=>Math.max(+c.profile.velo||0,...c.logs.velo.map(v=>+v.v||0),...bpAll(c).map(x=>+x.vm||0));
-function bpLoad(c,B){const best=bpBest(c);let u=0;for(const x of B){let f=x.kind=="gm"?1.3:x.kind=="is"?1.15:1;if(x.va&&best)f=lim(1+(x.va-(best-5))*.06,.75,1.35)*(x.kind=="gm"?1.1:1);u+=(+x.n||0)*f}
+function bpLoad(c,B){const best=bpBest(c);let u=0;for(const x of B){let f=x.kind=="gm"?1.3:x.kind=="is"?1.15:1;if(x.int)f=lim(Math.pow(x.int/100,1.5)*1.1,.35,1.35)*(x.kind=="gm"?1.1:1);else if(x.va&&best)f=lim(1+(x.va-(best-5))*.06,.75,1.35)*(x.kind=="gm"?1.1:1);u+=(+x.n||0)*f}
  const k=lim(u/32,.3,2.5);return{arm:34*k,pull:18*k,legs:10*k,hinge:10*k}}
 function bpSum(s){const all=s.pitches.filter(p=>p&&isFinite(+p.x)),reg=s.excl?[]:all.filter(p=>!p.f),use=reg.length?reg:all,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,r1=x=>x==null?null:Math.round(x*10)/10,
  t=use.filter(p=>p.tx!=null&&isFinite(+p.tx)),ds=t.map(p=>Math.hypot(p.x-p.tx,p.y-p.ty)),V=a=>a.map(p=>+p.v).filter(v=>v>40&&v<110),va=V(use),vm=V(all),d=new Date(s.date);
- return{id:clean(s.id,40),date:iso(d),t:+d||0,kind:BPK[s.kind]?s.kind:"bp",n:all.length,nr:reg.length,ex:s.excl?1:0,acc:r1(avg(ds.map(x=>Math.max(0,Math.min(100,100*(1-(x-2)/12)))))),hit:t.length?r1(ds.filter(x=>x<=6).length/t.length*100):null,sp:use.length?r1(use.filter(p=>p.r!="B").length/use.length*100):null,va:r1(avg(va)),vm:vm.length?Math.max(...vm):null,foc:clean(s.focus,80)}}
+ return{id:clean(s.id,40),date:iso(d),t:+d||0,kind:BPK[s.kind]?s.kind:"bp",n:all.length,nr:reg.length,ex:s.excl?1:0,acc:r1(avg(ds.map(x=>Math.max(0,Math.min(100,100*(1-(x-2)/12)))))),hit:t.length?r1(ds.filter(x=>x<=6).length/t.length*100):null,sp:use.length?r1(use.filter(p=>p.r!="B").length/use.length*100):null,va:+s.int&&+s.int<90?null:r1(avg(va)),vr:r1(avg(va)),int:+s.int||null,vm:vm.length?Math.max(...vm):null,foc:clean(s.focus,80)}}
 const FAC=[{k:"lo",n:"Benen moe",d:"benen onder 75% hersteld",A:r=>r.lo<75,B:r=>r.lo>=85},{k:"up",n:"Bovenlichaam belast",d:"borst en rug onder 75% hersteld",A:r=>r.up<75,B:r=>r.up>=85},{k:"arm",n:"Werparm nog niet hersteld",d:"arm onder 60% hersteld",A:r=>r.arm<60,B:r=>r.arm>=85},
  {k:"yl",n:"Zware beentraining de dag ervoor",A:r=>r.yl,B:r=>!r.yl&&!r.yu},{k:"yu",n:"Zware bovenlichaamtraining de dag ervoor",A:r=>r.yu,B:r=>!r.yl&&!r.yu},{k:"sd",n:"Eerst krachttraining, dezelfde dag",A:r=>r.sd,B:r=>!r.sd}];
 const MET=[["va","snelheid",.7,"mph","hoger","lager"],["acc","accuratesse",4,"punten","hoger","lager"],["sp","strike%",5,"procentpunt","hoger","lager"]];
