@@ -1,0 +1,150 @@
+{
+"app.js": [
+[
+"\"seconden\":k.m==\"min\"?\"minuten\":\"herhalingen\"},ush=id=>({seconden:\" s\",minuten:\" min\",herhalingen:\"\"})",
+"\"segundos\":k.m==\"min\"?\"minutos\":\"repeticiones\"},ush=id=>({segundos:\" s\",minutos:\" min\",repeticiones:\"\"})"
+],
+[
+"\"herhaling\":\"herhalingen\"",
+"\"repetición\":\"repeticiones\""
+],
+[
+"\" herhalingen\"",
+"\" repeticiones\""
+],
+[
+"\" procentpunt \"",
+"\" puntos porcentuales \""
+],
+[
+"\"lager\":\"hoger\"",
+"\"menos\":\"más\""
+],
+[
+"\" punten \"",
+"\" puntos \""
+],
+[
+"\"accuratesse \"",
+"\"precisión \""
+],
+[
+"kpi(\"acc\",\"accuratesse\"",
+"kpi(\"acc\",\"precisión\""
+],
+[
+"\"wedstrijd\":THR",
+"\"partido\":THR"
+],
+[
+"\"wedstrijd\":\"wedstrijden\"",
+"\"partido\":\"partidos\""
+],
+[
+"\" wedstrijd\":\" wedstrijden\"",
+"\" partido\":\" partidos\""
+],
+[
+"\" sessie\":\" sessies\"",
+"\" sesión\":\" sesiones\""
+],
+[
+"\"sessie\":\"sessies\"",
+"\"sesión\":\"sesiones\""
+],
+[
+"\" van \"",
+"\" de \""
+],
+[
+"\" gelogd, \"",
+"\" anotado, \""
+],
+[
+"\"slagman \"",
+"\"bateador \""
+],
+[
+"\"aan\":\"uit\"",
+"\"sí\":\"no\""
+],
+[
+"\" tegen \"",
+"\" contra \""
+],
+[
+"\"hoog\":\"laag\"",
+"\"alta\":\"baja\""
+],
+[
+"\"zelfde \"",
+"\"misma \""
+],
+[
+"\"minder\":\"meer\"",
+"\"menos\":\"más\""
+],
+[
+"\"slaap \"",
+"\"sueño \""
+],
+[
+"\"rusthartslag \"",
+"\"pulso en reposo \""
+],
+[
+"\" met \"",
+"\" con \""
+],
+[
+"\" toegevoegd.\"",
+"\" añadidos.\""
+],
+[
+"\" opgehaald.\"",
+"\" cargados.\""
+],
+[
+"[\"zondag\",\"maandag\",\"dinsdag\",\"woensdag\",\"donderdag\",\"vrijdag\",\"zaterdag\"]",
+"[\"domingo\",\"lunes\",\"martes\",\"miércoles\",\"jueves\",\"viernes\",\"sábado\"],MNE=[\"ene\",\"feb\",\"mar\",\"abr\",\"may\",\"jun\",\"jul\",\"ago\",\"sep\",\"oct\",\"nov\",\"dic\"]"
+],
+[
+"MN[x.getMonth()]",
+"MNE[x.getMonth()]"
+],
+[
+"MN[ds.getMonth()]",
+"MNE[ds.getMonth()]"
+],
+[
+".getDay()].slice(0,2)",
+".getDay()].slice(0,3)"
+],
+[
+"\"nl-NL\"",
+"\"es-ES\""
+],
+[
+" sessies\"} mee.",
+" sesiones\"}."
+]
+],
+"engine.js": [
+[
+"[\"va\",\"snelheid\",.7,\"mph\",\"hoger\",\"lager\"]",
+"[\"va\",\"velo\",.7,\"mph\",\"más\",\"menos\"]"
+],
+[
+"[\"acc\",\"accuratesse\",4,\"punten\",\"hoger\",\"lager\"]",
+"[\"acc\",\"precisión\",4,\"puntos\",\"más\",\"menos\"]"
+],
+[
+"\" dag\":\" dagen\"",
+"\" día\":\" días\""
+],
+[
+"\" week\":\" weken\"",
+"\" semana\":\" semanas\""
+]
+]
+}

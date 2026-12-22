@@ -1,0 +1,686 @@
+476|Saving on your phone failed. Make a backup in Settings now and check your free space.
+477|Storage is full. New sessions are only on this device.
+478|Not saved online yet. Your input is safe on this device and will be sent again shortly.
+479|Your data cannot be reached yet. Check your connection, the app will retry automatically.
+480|Use on this device only
+481|No connection. You are working with the last saved data, your input will be sent later.
+482|Saving online does not work here. Your data is only on this device. Open the app via your Claude account.
+483|Online storage is not responding. Reload the app to try again.
+485|Bar only
+486|Per side
+487|kg on the bar
+488|Weight per hand
+489|Plates on the bar
+490|History
+491|Goal
+492|Add the app to your Home Screen
+493|Then it opens as a normal app and also works offline. Do this first: the app on your Home Screen has its own storage.
+494|Use in the browser anyway
+495|Open this page in Safari.
+496|Tap Share, the square with the arrow up. If you do not see it, tap the three dots first.
+497|Choose Add to Home Screen. Leave Open as Web App on.
+498|Open Pitcher trainer from your Home Screen.
+499|Open this page on your iPhone in Safari.
+500|Tap Share and choose Add to Home Screen.
+501|First, let us get to know you
+502|With your weight and best lifts, the kilos are right from the first session. If you do not know a PR, leave it empty. The app starts carefully and adjusts.
+503|About you
+504|Body weight (kg)
+505|Time per session (min)
+506|Fastball now (mph)
+507|Goal (mph)
+508|Your best lifts
+509|Weight and how many reps you did. For dumbbells, per hand.
+510|When do you throw?
+511|First game
+512|Date, if you know it
+513|The app uses this to set your off-season. You add your full schedule later in Calendar.
+514|What equipment do you have?
+515|Build my program
+516|I already have data, restore it
+517|Restore from Google Drive
+519|Reps
+520|I have it
+521|I do not have it
+522|Cables and pulldown
+523|up to (kg
+524|per hand
+525|Smallest step (kg)
+526|Which medicine balls (kg, separated by commas)
+527|Aquabag weight, as you fill it (kg)
+528|Only what is set to I have it goes into your program. Tap to switch.
+529|Rather do something else?
+530|Your own workouts
+531|Build a workout
+532|, lighter week
+533|About
+534|Sleep, eat well and let your body do the work
+535|Throwing:
+536|Start session
+537|Move lightly anyway
+538|Adjusted to your check-in on Today.
+539|Arm pain is not muscle soreness.
+540|Everything that loads your arm has been removed from this session. Do not throw today, and see a (sports) physio or doctor if it persists, comes back, or you notice loss of strength or tingling.
+541|Your session
+542|Barbell and dumbbells are off.
+543|That leaves very little. Turn on what you have in
+544|Settings
+545|Same letter is a superset: alternate B1 and B2 with short rest in between.
+546|Explosive
+547|Main lift
+548|Heavy accessory
+549|Hypertrophy
+550|Arm care
+551|Mobility
+552|, with PR attempt
+553|, starting weight estimated
+554|Back to advice
+555|Change
+556|Tomorrow:
+557|What you did
+558|Saved
+559|In progress
+560|done
+561|, total
+562|kilos moved
+563|Edit session
+564|Continue
+565|New PR
+566|new PRs
+567|Time for a backup.
+568|Then you lose nothing when you switch phones.
+569|Make backup
+570|Light
+571|Medium
+572|Heavy
+573|Did something else?
+574|Team practice, a bike ride or a session elsewhere: log it and your program adapts.
+575|Log activity
+576|No sets checked off.
+577|sets done
+578|Add exercise
+579|Delete session
+580|Overview
+581|Close
+582|Warm-up, 7 minutes.
+583|3 minutes easy cycling or jump rope, then 8 open books and 8 hip rotations per side, 10 bodyweight squats and 15 light external rotations.
+584|Finish session
+585|Save changes
+587|Explain
+589|End
+591|Add set
+592|Remove exercise
+593|Superset with
+594|Per side.
+595|Rest
+596|Stop with
+597|left in the tank.
+598|Every rep as fast as possible.
+599|You are at the max of your equipment: lower in 3 seconds and do more reps.
+600|A bit lighter, because it has been
+601|days.
+602|This starting weight is an estimate. Feel free to adjust it.
+603|Warm-up sets first:
+604|. Then your working sets below.
+605|You are ready for a PR attempt.
+606|Only with good technique and safety pins or a spotter. If it does not feel right, leave this set open.
+607|Done
+608|Check off
+609|How many reps did you have left in your last set?
+610|Remove set
+611|Swap exercise
+612|Calendar
+613|Next two weeks
+614|If you skip a day or throw more than planned, this shifts automatically.
+615|Throwing in a normal week
+616|For a single different day, tap the day above.
+617|Games
+618|Add game
+619|Upload full schedule
+620|A calendar file (.ics), a CSV, or text with a date and opponent on each line, for example 3-4-2027 14:00 HCAW.
+621|File
+622|Or paste the text
+623|Your role in these games
+624|Maybe my turn
+625|I pitch
+626|I do not pitch
+627|Read schedule
+628|Done.
+629|You pitch
+630|Maybe
+631|No
+632|No games yet. Add your schedule and the app knows exactly when your off-season is.
+633|Chest, shoulders and triceps
+634|Arm care and arms
+635|Added by you
+636|Exercises and PRs
+637|Tap an exercise to set your PR, see your progress or turn it off.
+638|Search
+639|Add own exercise
+640|Turned off
+641|Equipment missing
+642|Last
+643|Not done yet
+644|Watch videos of this exercise
+645|Your PR
+646|Weight (kg)
+647|Save
+648|From now on the app calculates with this value.
+649|Now:
+650|No PR yet.
+651|Weight per hand.
+652|Including the 20 kg bar.
+653|Estimated 1-rep max:
+654|Seconds
+655|Reps
+656|Your best
+657|Estimated max in kg
+658|Weight in kg
+659|PRs
+660|Use in my program again
+661|Remove from my program
+662|You
+663|Training phase
+664|Phase
+665|Automatic, based on my games
+666|Equipment
+667|What your program is based on
+668|In the off-season you train heavy four times a week: twice lower body, twice upper body. That is also what most MLB strength coaches reported in research. In season it goes back to twice full body, with the heaviest session after your start.
+669|Every session has the same structure: explosive work while you are fresh, one heavy main lift, heavy accessories in supersets, then hypertrophy, core and arm care. You pull more than you push. Front squat, deadlift, dumbbell press and landmine press are the base. Heavy barbell overhead press is not included, and back squat and barbell bench press are only available as swap options, because they load your throwing shoulder more.
+670|You start with hypertrophy, move on to max strength and finish the last 7 weeks before your first game with strength to speed. After every session the app adjusts your weights. After about three hard weeks a lighter one follows.
+671|Sources:
+672|survey of MLB strength coaches
+673|Driveline off-season program
+674|Eric Cressey on strength training for pitchers
+675|. The plan for you was made by the app, not by these coaches.
+676|Strength is one part of 95 mph. Your mechanics, throwing program, sleep and nutrition decide the rest. The app does not replace a coach or physio.
+677|Starting velo (mph)
+678|Player
+679|There are no sessions in this bullpen data yet.
+680|Which player are you?
+681|Only your sessions are kept in Pitcher trainer.
+682|No name
+683|new bullpen
+684|new bullpens
+685|The backup key is wrong. Copy it again from your Apps Script.
+686|Could not fetch your bullpens. Check your internet and the link.
+687|Link with Twins Bullpen
+688|Automatically via the Twins Bullpen cloud backup: paste the web app URL (ends in /exec) and the backup key. The app then fetches your new bullpens when you open it.
+689|Web app URL
+690|Backup key
+691|Without cloud backup: in the bullpen app, choose the backup export in Settings and open that file here.
+692|Twins Bullpen backup (.json)
+693|Import
+694|Updated
+695|Fetch your bullpens and your program takes your throwing into account, and Progress shows how your training affects your bullpens.
+696|Update now
+697|Link and fetch
+698|Remove link
+699|Strike zone. Tap the target first, then where the ball arrived.
+701|catcher view
+702|Ball
+704|Foul
+706|mph avg.
+707|Velo:
+708|While logging
+709|Note for this session
+711|. Not counted
+712|New set
+714|. Bullpen total
+715|is done. Start the next set or tap Done.
+716|in this set
+720|. Tap where the ball arrived.
+721|Test done. Tap Done.
+723|: tap the target location
+724|2. Tap where the ball
+725|, no target
+726|. Then the velo
+727|No target
+728|Back: redo target location
+729|Back: redo last pitch
+730|Note
+731|Delete pitch
+732|cm off
+733|, focus
+734|Change velo
+735|Add velo
+736|No focus
+737|Change pitch type
+738|New batter
+739|New count (0-0)
+740|Batter
+744|Hold target location
+745|On
+746|Off
+747|Track counts
+748|% recovered.
+749|In your own sessions you then saw:
+750|Slightly tired, you will probably barely notice.
+751|Expect a bit less velo. Go for command and rhythm and do not force velo.
+752|Upper body
+753|You may be less sharp. Build up gradually and do not force anything.
+754|You throw today
+755|If you throw today
+756|. Logged:
+757|% and upper body
+758|% recovered: a good day to throw with full intent.
+759|Last 7 days
+760|Throwing
+761|Every session counts toward your recovery and your workouts.
+762|Log long toss
+763|On your schedule today:
+764|Sessions
+765|Analysis
+766|Schedule
+767|Your throwing hand
+768|Needed to tell whether you miss arm-side or glove-side.
+769|Your pitches
+770|You see these buttons while logging.
+771|For a single different day, tap that day on Today.
+772|Right
+773|Left
+774|No games yet. Add your schedule and the app knows when your off-season is.
+775|Your sessions
+777|(not counted)
+779|No sessions yet
+780|Start your first bullpen above. For each pitch you tap the target and where the ball arrived. The app tracks pitches, velo and accuracy.
+781|Count
+782|Acc.
+784|average velo
+786|, not counted
+787|Per set
+790|Plus and minus are compared to your average of
+791|earlier sessions.
+792|Your workout for today has been adjusted:
+793|Keep logging
+794|Delete session
+795|Logged on the team tablet.
+796|pitches from
+797|sessions. Focus pitches and excluded sessions are not counted.
+798|30 days
+799|90 days
+800|All
+801|Log more pitches with a target location first, then this shows how accurate you are per pitch type and which patterns you have.
+803|Best pitch
+804|Biggest work point
+805|Accuracy
+806|% on target
+807|Average miss
+808|No consistent side it misses to.
+809|Little data yet.
+810|Windup: accuracy
+812|after a
+813|accurate than your average
+814|as accurate as normal
+815|, and you miss it
+816|more than normal
+817|than normal.
+818|Pitch after a ball
+819|Pitch after a big miss (more than 15 cm off)
+820|0-0, first pitch
+821|Ahead in the count
+822|Even (1-1, 2-2)
+823|Behind in the count
+824|Two strikes
+825|Three balls
+826|Per pitch type
+827|Patterns in sequence
+829|Patterns are associations from your own pitches, not proof of cause. The more pitches, the more reliable.
+830|Watch out
+831|Strong
+832|No clear patterns yet. A combination counts from 8 times, and a difference from 8 points of accuracy or about 6 cm shift.
+833|Situation
+834|Most thrown
+835|From sessions with counts. * fewer than 15 pitches: little data yet.
+836|Log bullpens with counts or games, and here you see how you throw when you are ahead or behind in the count.
+837|Your arm workload is calculated once you have logged two weeks of throwing sessions or long toss.
+838|You are throwing
+839|% more than normal.
+840|throws, versus an average of
+841|per week. Such a fast increase raises the risk of arm and elbow problems. Keep your next sessions shorter or at lower intent, and build up more gradually. Your upper body gets some rest in your workouts.
+842|, average
+843|per week.
+844|Much less than normal: build up gradually again.
+845|A safe ratio.
+846|Today: command test.
+847|20 pitches to set locations. The app picks the pitch and location, you tap where the ball arrived. Do your normal warm-up first.
+848|Start command test
+849|Move
+850|Command test planned on
+851|Cancel
+852|Do it now anyway
+853|I pick a day on which you throw anyway, your arm is recovered and there is no game the day after.
+854|Accept
+855|Today is a good day for your command test.
+856|Advice: command test on
+857|Your last test was on
+858|. Once every 2 weeks shows whether your command is really improving.
+859|A fixed test of 20 pitches measures your command, and every 2 weeks you see whether it improves.
+860|Do it now
+861|Rating
+862|, up to
+863|From your Health app:
+864|Health app
+865|A Shortcut on your iPhone sends your sleep, HRV and resting heart rate to your Google script every morning. The app fetches them there and puts them next to your throwing sessions.
+866|First update your Google script with the latest
+867|. Then choose Deploy, Manage deployments, pencil, Version: New version, Deploy.
+868|Open the Shortcuts app, Automation tab, and create a new automation: Time of Day, 09:00, Daily, Run Immediately.
+869|Add: Find Health Samples. Type Sleep Analysis, start date in the last 1 days. Filter the value on Core, Deep and REM (or Asleep on older iOS).
+870|Add: Get Details of Health Samples, Duration. Then Calculate Statistics, Sum.
+871|Add: Find Health Samples, Heart Rate Variability, sort by latest, limit 1. Then Get Details, Value. Do the same for Resting Heart Rate.
+872|Add: Get Contents of URL. URL: your web app URL. Method POST, request body JSON with four fields: key (your backup key), sleep (the sum), hrv and rhr (the two values).
+873|Names can differ slightly per iOS version. If it does not work, send me a screenshot. Sleep can come in as hours, minutes or seconds, the script converts it.
+874|Fetch Health data now
+875|Link the Google backup above first. Through your own Google script, a Shortcut on your iPhone can then pass on your sleep, HRV and resting heart rate every morning.
+876|Date
+877|Session
+878|Type
+879|No.
+881|Target x (cm)
+882|Target y (cm)
+883|Arrival x (cm)
+884|Arrival y (cm)
+885|Distance (cm)
+887|Result
+889|Set focus
+890|Source
+891|On target %
+893|Velo avg.
+895|Phone
+897|Exercise
+898|PR attempt
+899|Throws
+900|Max distance (m)
+901|Sleep (h)
+903|Resting heart rate
+904|Check-in sleep
+905|Check-in muscles
+906|Check-in arm
+907|Throws 7 days
+908|Workload ratio
+909|Bad
+910|OK
+911|Good
+912|Stiff
+913|Fresh
+914|Pain
+915|Sensitive
+916|Hit locations
+917|Velo, max intent
+918|Offspeed control
+920|Mechanics
+921|Game simulation
+922|Focus of this set
+923|Or type your own focus
+924|Intent of this set
+925|Number of pitches in this set (optional)
+926|Too little data
+927|Clear
+928|Small difference
+929|Still uncertain
+930|Probably between
+931|The difference is probably between
+932|, so there may be no difference at all.
+933|What does 100% intent cost you in control?
+934|At 95-100% intent you are
+935|accurate than at 85% or lower, in the same bullpen.
+936|You then throw
+937|mph harder.
+938|Every extra mph costs you about
+939|points of accuracy.
+940|Enter velo to also see how much speed it gains you.
+941|Needed: bullpens with at least one set at 95-100% and one set at 85% or lower.
+942|How fast do you lose control at 100%?
+943|From about pitch
+944|in a set at 100% your accuracy drops, by
+945|points compared with your first 5 pitches.
+946|No clear point yet where your control drops off.
+947|Your velo drops from your first to your last 5 pitches by
+948|Needed: sets at 95-100% intent of at least 10 pitches with a target location.
+949|Does your fastball get worse as the bullpen goes on?
+950|After pitch 35 your fastball is
+951|accurate than in your first 20 pitches, at the same intent.
+952|Needed: bullpens of at least 35 pitches with fastballs at the same intent at the start and after pitch 35.
+953|Do you throw worse right after a set at 100%?
+954|An easy set right after a set at 100% is
+955|accurate than your other easy sets in the same bullpen.
+956|Needed: bullpens with an easy set right after a set at 100%, and an easy set that does not follow one.
+957|No focus
+958|Sets and intent
+959|These analyses compare sets within the same bullpen, so a good or bad day does not count. One bullpen says little: a conclusion only becomes Clear when the difference holds up across several bullpens.
+960|with sets.
+961|days until April 1. With 2 bullpens with sets per week you will have about
+962|by then, enough for reliable conclusions.
+964|Per focus
+966|Velo only from sets at 90% or more.
+967|, done
+968|, in progress
+969|, about
+970|pitches logged
+971|Today
+972|How recovered are you?
+973|Estimated from your workouts, throwing sessions and other activities.
+974|Tap a day to change the throwing for that day. If you skip something or throw more, the schedule shifts automatically.
+975|View your session
+976|Go to Throwing
+977|View your workout
+978|Go to your workout
+979|How are you doing?
+980|Your answers adjust today's workout.
+981|Sleep
+982|Muscles
+983|Throwing arm
+984|Time
+988|Everything that loads your arm has been removed from your workout. Do not throw today, and see a (sports) physio or doctor if it persists, comes back, or you notice loss of strength or tingling.
+989|pitches thrown.
+990|Log your first throwing sessions under Throwing. Then you see here how your workouts affect your velo, accuracy and strike%.
+991|No difference
+992|Mixed
+993|Worse
+994|Better
+995|No clear difference in
+996|counted: with at least 8 pitches, without focus pitches and excluded sessions. These are associations, not proof of cause.
+997|, compared with
+998|No associations yet. Per situation you need at least 3 sessions, both fresh and tired. Now
+999|1 session counts
+1000|count
+1001|Not enough sessions yet for:
+1002|session counts
+1003|sessions count
+1004|Your program already accounts for this: the day before you throw, the app does not plan heavy what turns out worse for you.
+1005|vs the 3 months before
+1006|% of
+1007|Velo
+1008|Fastest pitch (mph)
+1009|Arm workload
+1010|Strength
+1011|Latest PRs
+1012|Sets in the last 7 days
+1013|Links between training and throwing
+1014|Body weight
+1015|In college pitchers, body weight was most strongly linked to fastball velocity, followed by muscle mass. Getting bigger helps, as long as it is mostly muscle.
+1016|Log
+1017|Add forgotten workout
+1018|Goal reached
+1019|On the way to
+1020|Set a new goal in Settings.
+1021|mph to go. Started at
+1022|Links
+1023|Body
+1024|Fastest pitch per day in mph
+1025|Log velo in your throwing sessions or measure below, and you see your line toward
+1026|Last 30 days,
+1027|on target
+1028|Accuracy per session
+1029|Strike% per session
+1030|No throwing sessions yet.
+1031|Start your first bullpen
+1032|Command score
+1033|in your last test
+1034|compared with the previous one
+1035|Command score per test
+1036|No command test done yet. The app suggests a day under Throwing.
+1037|Week through
+1038|Throws per week. Pitches count by intent, long toss by your rating.
+1039|Estimated 1-rep max, from your logged sets.
+1040|kg in 4 weeks
+1041|Estimated max
+1042|After your first workouts you see here how strong you are getting.
+1043|Your first PR appears here once you lift heavier than your previous best.
+1044|Body weight in kg
+1045|Nothing logged yet.
+1046|The backup key is no longer correct.
+1047|Last attempt failed. The app will retry automatically
+1048|changes waiting.
+1049|Last backup:
+1050|. Everything is in it.
+1051|Automatic backup to Google Drive
+1052|Linked.
+1053|Every change goes to the folder Pitcher trainer back-up in your own Google Drive. Once a day a full copy is added, and the spreadsheet Pitcher trainer data is updated with all your pitches, sessions, workouts, long toss and daily values. Make backup now updates it immediately.
+1054|Make backup now
+1055|Link your own Google account and everything is also in your Google Drive. If you lose your phone, you restore it in no time. Free, and a one-time 5 minutes of work on your laptop.
+1056|On your laptop go to script.google.com, sign in with your own Google account and choose New project.
+1057|Paste the contents of
+1058|and save.
+1059|At the top choose the function setup and click Run. Grant permission. Copy the key from the execution log.
+1060|Click Deploy, New deployment, type Web app. Execute as: Me. Who has access: Anyone. Copy the URL that ends in /exec.
+1061|Paste URL and key below.
+1062|Link
+1063|You have not made a backup yet.
+1064|Your data
+1065|Saved sessions:
+1066|Copy data
+1067|Restore
+1068|Everything is on this phone: sessions, weights, PRs, velo and calendar. If you delete the app, that disappears too. So save a backup in Files or iCloud now and then.
+1069|Moving to the app on your Home Screen? Copy your data here and paste it there under Restore.
+1071|Progress
+1072|Next set
+1073|Chosen
+1074|Not in the list? Create your own exercise
+1075|In this order:
+1076|Choose your exercises below. The app fills in sets, reps and weight for you.
+1077|Name
+1078|Save workout
+1079|Create own exercise
+1080|Edit workout
+1081|Delete workout
+1082|Start set
+1083|Number of throws
+1084|Longest distance in meters (optional)
+1085|How hard, from 1 to 10?
+1086|1 is easy warm-up throwing, 10 is everything you have.
+1087|Edit long toss
+1088|Delete
+1089|Enter a date and the number of throws.
+1090|Long toss saved. Your workload has been updated.
+1091|Health data for today fetched.
+1092|No Health data for today yet. Is your Shortcut running?
+1093|Throwing in sets? Start with set 1. While logging, start the next one with New set.
+1094|Do not count the whole session, I am experimenting
+1095|reset. Tap again where the ball arrived.
+1096|Pitch reset. Choose another pitch type if needed and tap again where the ball arrived. Back once more also resets the target location.
+1097|Pitch type of pitch
+1098|Note for pitch
+1099|Velo of pitch
+1100|Not measured? Tap Skip, or turn off the switch above the zone.
+1101|Skip
+1102|Clear
+1103|Back
+1104|Enter a velo between 40 and 110 mph.
+1105|How much intent was this session?
+1106|Below 90% your velo does not count in your velo stats, and the session loads your arm less.
+1107|Finish session
+1108|Sure? Tap once more
+1109|Session deleted.
+1110|Paste the web app URL, which starts with https://script.google.com/
+1111|Also enter the backup key.
+1112|Testing connection…
+1113|Linked. Your data is now also in your Google Drive.
+1114|The backup key is wrong.
+1115|Connection failed. Check the URL and whether the web app is set to Anyone.
+1116|Backup failed. Check your internet.
+1117|Backup made.
+1118|Link removed. What is already in your Google Drive stays there.
+1119|Use the same web app URL and key as on your old phone. You find them in your Apps Script project.
+1120|Enter the URL and the key first.
+1121|There is no backup in that Google Drive yet.
+1122|Restore failed. Check your internet, the URL and the key.
+1123|Paste the web app URL of your Apps Script, which starts with https://script.google.com/
+1124|Fetching bullpens…
+1125|Choose the Twins Bullpen backup file first.
+1126|This is not a Twins Bullpen backup.
+1127|Link removed. Your fetched bullpens stay.
+1129|Making a backup failed. Use Copy data.
+1130|Data copied. Paste it into the app under Restore.
+1131|Select all and copy
+1132|Restore data
+1133|Choose your backup
+1134|Or paste your copied data
+1135|Next
+1136|This is not a valid Pitcher trainer backup.
+1137|Replace everything?
+1138|The backup contains
+1139|throwing sessions and
+1140|games. What is in the app now (
+1141|throwing sessions) will be replaced.
+1142|Replace
+1143|Your data has been restored.
+1144|Your data is only on this device.
+1145|Enter your body weight first.
+1146|Adjust
+1147|New PR:
+1148|Good attempt. Your next weights take this into account.
+1149|The next sets are set to
+1150|Check off at least one set first.
+1151|Delete this session?
+1152|The logged sets of
+1153|will disappear. This cannot be undone.
+1154|Save
+1155|Enter a valid weight.
+1156|PR saved.
+1157|Enter a velo in mph.
+1158|Velo saved.
+1159|Enter your weight in kilos.
+1160|Weight saved.
+1161|Throwing on this day
+1162|As normal (
+1163|Add activity
+1164|Opponent
+1165|Your role
+1166|Edit game
+1167|Delete game
+1168|Choose a date.
+1169|Uncheck what is not right.
+1170|Add to calendar
+1171|No new dates found. Put a date on each line, like 3-4-2027, followed by the opponent.
+1172|Forgotten session
+1173|Session
+1174|Empty, choose exercises myself
+1175|Fill in
+1176|Choose a day up to and including today.
+1177|There is already a session on this day.
+1178|Sure? Sets will disappear
+1179|This one is already in your session.
+1180|Choose at least one exercise.
+1181|Workout saved.
+1182|Workout saved and set up for today.
+1183|What do you log?
+1184|Weight and reps
+1185|Reps only
+1186|Main muscle group
+1187|The muscle group decides how the exercise counts toward your recovery.
+1188|Give the exercise a name.
+1189|What did you do?
+1190|Minutes
+1191|How hard was it?
+1192|What did you load?
+1193|Did you throw? Mark it in Calendar by tapping the day.
+1194|Edit activity
+1195|Delete activity
+1196|Enter a date and the number of minutes.
+1197|Choose what you loaded, so your recovery is right.
+1198|Activity
+1199|Saved. Your program has been adjusted.
+1201|Enter a number greater than 0.
+1202|Saved.
+1203|There is a new version.

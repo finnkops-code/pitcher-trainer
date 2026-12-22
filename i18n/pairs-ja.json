@@ -1,0 +1,154 @@
+{
+"app.js": [
+[
+"return DN[x.getDay()].slice(0,2)+\" \"+x.getDate()+\" \"+MN[x.getMonth()]+(y?\" \"+x.getFullYear():\"\")",
+"return(y?x.getFullYear()+\"年\":\"\")+(x.getMonth()+1)+\"月\"+x.getDate()+\"日(\"+DN[x.getDay()]+\")\""
+],
+[
+"return DN[x.getDay()]+\" \"+x.getDate()+\" \"+MN[x.getMonth()]",
+"return(x.getMonth()+1)+\"月\"+x.getDate()+\"日(\"+DN[x.getDay()]+\"曜日)\""
+],
+[
+"${ds.getDate()} ${MN[ds.getMonth()]}",
+"${ds.getMonth()+1}/${ds.getDate()}"
+],
+[
+"\"seconden\":k.m==\"min\"?\"minuten\":\"herhalingen\"},ush=id=>({seconden:\" s\",minuten:\" min\",herhalingen:\"\"})",
+"\"秒\":k.m==\"min\"?\"分\":\"回\"},ush=id=>({秒:\" 秒\",分:\" 分\",回:\" 回\"})"
+],
+[
+"\"herhaling\":\"herhalingen\"",
+"\"回\":\"回\""
+],
+[
+"\" herhalingen\"",
+"\" 回\""
+],
+[
+"\" procentpunt \"",
+"\" ポイント \""
+],
+[
+"\"lager\":\"hoger\"",
+"\"低い\":\"高い\""
+],
+[
+"\" punten \"",
+"\" ポイント \""
+],
+[
+"\"accuratesse \"",
+"\"精度 \""
+],
+[
+"kpi(\"acc\",\"accuratesse\"",
+"kpi(\"acc\",\"精度\""
+],
+[
+"\"wedstrijd\":THR",
+"\"試合\":THR"
+],
+[
+"\"wedstrijd\":\"wedstrijden\"",
+"\"試合\":\"試合\""
+],
+[
+"\" wedstrijd\":\" wedstrijden\"",
+"\" 試合\":\" 試合\""
+],
+[
+"\" sessie\":\" sessies\"",
+"\" セッション\":\" セッション\""
+],
+[
+"\"sessie\":\"sessies\"",
+"\"セッション\":\"セッション\""
+],
+[
+"\" van \"",
+"\" / \""
+],
+[
+"\" gelogd, \"",
+"\" 記録、\""
+],
+[
+"\"slagman \"",
+"\"打者 \""
+],
+[
+"\"aan\":\"uit\"",
+"\"オン\":\"オフ\""
+],
+[
+"\" tegen \"",
+"\" vs \""
+],
+[
+"\"hoog\":\"laag\"",
+"\"高め\":\"低め\""
+],
+[
+"\"zelfde \"",
+"\"同じ\""
+],
+[
+"\"minder\":\"meer\"",
+"\"低い\":\"高い\""
+],
+[
+"\"slaap \"",
+"\"睡眠 \""
+],
+[
+"\"rusthartslag \"",
+"\"安静時心拍 \""
+],
+[
+"\" met \"",
+"\" \""
+],
+[
+"\" toegevoegd.\"",
+"\" 件追加しました。\""
+],
+[
+"\" opgehaald.\"",
+"\" 件取得しました。\""
+],
+[
+"[\"zondag\",\"maandag\",\"dinsdag\",\"woensdag\",\"donderdag\",\"vrijdag\",\"zaterdag\"]",
+"[\"日\",\"月\",\"火\",\"水\",\"木\",\"金\",\"土\"],MNE=[\"1月\",\"2月\",\"3月\",\"4月\",\"5月\",\"6月\",\"7月\",\"8月\",\"9月\",\"10月\",\"11月\",\"12月\"]"
+],
+[
+"\"nl-NL\"",
+"\"ja-JP\""
+],
+[
+"nl=n=>String(Math.round(n*10)/10).replace(\".\",\",\")",
+"nl=n=>String(Math.round(n*10)/10)"
+],
+[
+" sessies\"} mee.",
+" セッション\"}。"
+]
+],
+"engine.js": [
+[
+"[\"va\",\"snelheid\",.7,\"mph\",\"hoger\",\"lager\"]",
+"[\"va\",\"球速\",.7,\"mph\",\"高い\",\"低い\"]"
+],
+[
+"[\"acc\",\"accuratesse\",4,\"punten\",\"hoger\",\"lager\"]",
+"[\"acc\",\"精度\",4,\"ポイント\",\"高い\",\"低い\"]"
+],
+[
+"\" dag\":\" dagen\"",
+"\" 日\":\" 日\""
+],
+[
+"\" week\":\" weken\"",
+"\" 週\":\" 週\""
+]
+]
+}

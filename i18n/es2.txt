@@ -1,0 +1,706 @@
+476|No se pudo guardar en tu teléfono. Haz una copia de seguridad en Ajustes y revisa tu espacio libre.
+477|El almacenamiento está lleno. Las sesiones nuevas solo están en este dispositivo.
+478|Aún no guardado en línea. Tus datos están seguros en este dispositivo y se enviarán pronto.
+479|Tus datos aún no están disponibles. Revisa tu conexión, la app lo intentará de nuevo.
+480|Usar solo en este dispositivo
+481|Sin conexión. Trabajas con los últimos datos guardados, lo que anotes se enviará más tarde.
+482|Aquí no se puede guardar en línea. Tus datos solo están en este dispositivo. Abre la app desde tu cuenta de Claude.
+483|El almacenamiento en línea no responde. Recarga la app para intentarlo otra vez.
+485|Solo la barra
+486|Por lado
+487|kg en la barra
+488|Peso por mano
+489|Discos en la barra
+490|Historial
+491|Objetivo
+492|Añade la app a tu pantalla de inicio
+493|Así se abre como una app normal y funciona sin internet. Hazlo primero: la app en tu pantalla de inicio tiene su propio almacenamiento.
+494|Usar en el navegador igualmente
+495|Abre esta página en Safari.
+496|Toca Compartir, el cuadrado con la flecha hacia arriba. Si no lo ves, toca primero los tres puntos.
+497|Elige Añadir a pantalla de inicio. Deja activado Abrir como app web.
+498|Abre Pitcher trainer desde tu pantalla de inicio.
+499|Abre esta página en tu iPhone en Safari.
+500|Toca Compartir y elige Añadir a pantalla de inicio.
+501|Primero, conozcámonos
+502|Con tu peso y tus mejores levantamientos, los kilos son correctos desde la primera sesión. Si no sabes un récord, déjalo vacío. La app empieza con cuidado y ajusta.
+503|Sobre ti
+504|Peso corporal (kg)
+505|Tiempo por sesión (min)
+506|Recta ahora (mph)
+507|Objetivo (mph)
+508|Tus mejores levantamientos
+509|Peso y cuántas repeticiones hiciste. Con mancuernas, por mano.
+510|¿Cuándo lanzas?
+511|Primer partido
+512|Fecha, si ya la sabes
+513|Con esto la app fija tu pretemporada. El calendario completo lo añades luego en Calendario.
+514|¿Qué material tienes?
+515|Crear mi programa
+516|Ya tengo datos, restaurarlos
+517|Restaurar desde Google Drive
+519|Reps
+520|Lo tengo
+521|No lo tengo
+522|Poleas y jalón
+523|hasta (kg
+524|por mano
+525|Paso más pequeño (kg)
+526|Qué balones medicinales (kg, separados por comas)
+527|Peso del aquabag, como lo llenas (kg)
+528|Solo lo marcado como Lo tengo entra en tu programa. Toca para cambiar.
+529|¿Prefieres otra cosa?
+530|Tus propios entrenamientos
+531|Crear un entrenamiento
+532|, semana ligera
+533|Unos
+534|Duerme, come bien y deja que tu cuerpo trabaje
+535|Lanzar:
+536|Empezar sesión
+537|Moverme suave igualmente
+538|Ajustado a tu check-in de Hoy.
+539|El dolor en el brazo no son agujetas.
+540|Todo lo que carga tu brazo se ha quitado de esta sesión. Hoy no lances, y que te vea un fisio (deportivo) o un médico si sigue, vuelve o notas pérdida de fuerza u hormigueo.
+541|Tu sesión
+542|Barra y mancuernas están desactivadas.
+543|Así queda muy poco. Activa lo que tienes en
+544|Ajustes
+545|Misma letra es una superserie: alterna B1 y B2 con poco descanso entre ellas.
+546|Explosivo
+547|Levantamiento principal
+548|Accesorio pesado
+549|Hipertrofia
+550|Cuidado del brazo
+551|Movilidad
+552|, con intento de récord
+553|, peso inicial estimado
+554|Volver al consejo
+555|Cambiar
+556|Mañana:
+557|Lo que hiciste
+558|Guardado
+559|En curso
+560|hecho
+561|, en total
+562|kilos movidos
+563|Editar sesión
+564|Continuar
+565|Nuevo récord
+566|récords nuevos
+567|Es hora de una copia de seguridad.
+568|Así no pierdes nada si cambias de teléfono.
+569|Hacer copia
+570|Ligero
+571|Medio
+572|Pesado
+573|¿Hiciste algo más?
+574|Entreno de equipo, una salida en bici o una sesión en otro sitio: anótalo y tu programa se adapta.
+575|Anotar actividad
+576|Ninguna serie marcada.
+577|series hechas
+578|Añadir ejercicio
+579|Borrar sesión
+580|Resumen
+581|Cerrar
+582|Calentamiento, 7 minutos.
+583|3 minutos de bici suave o comba, luego 8 open books y 8 rotaciones de cadera por lado, 10 sentadillas sin peso y 15 rotaciones externas ligeras.
+584|Terminar sesión
+585|Guardar cambios
+587|Explicación
+588|Inicio
+589|Final
+590|Serie
+591|Añadir serie
+592|Quitar ejercicio
+593|Superserie con
+594|Por lado.
+595|Descanso
+596|Para cuando te queden
+597|en reserva.
+598|Cada repetición lo más rápido posible.
+599|Estás al máximo de tu material: baja en 3 segundos y haz más repeticiones.
+600|Un poco más ligero, porque han pasado
+601|días.
+602|Este peso inicial es una estimación. Ajústalo sin problema.
+603|Primero series de calentamiento:
+604|. Luego tus series de trabajo de abajo.
+605|Estás listo para intentar un récord.
+606|Solo con buena técnica y topes de seguridad o alguien que te ayude. Si no te sientes bien, deja esta serie abierta.
+607|Listo
+608|Marcar
+609|¿Cuántas repeticiones te quedaban en tu última serie?
+610|Quitar serie
+611|Cambiar ejercicio
+612|Calendario
+613|Próximas dos semanas
+614|Si te saltas un día o lanzas más de lo previsto, esto se mueve solo.
+615|Lanzar en una semana normal
+616|Para un día distinto, toca el día arriba.
+617|Partidos
+618|Añadir partido
+619|Subir calendario completo
+620|Un archivo de calendario (.ics), un CSV o texto con una fecha y rival por línea, por ejemplo 3-4-2027 14:00 HCAW.
+621|Archivo
+622|O pega el texto
+623|Tu papel en estos partidos
+624|Quizá me toque
+625|Lanzo yo
+626|No lanzo
+627|Leer calendario
+628|Hecho.
+629|Lanzas tú
+630|Quizá
+631|No
+632|Aún no hay partidos. Añade tu calendario y la app sabrá exactamente cuándo es tu pretemporada.
+633|Pecho, hombros y tríceps
+634|Cuidado del brazo y brazos
+635|Añadido por ti
+636|Ejercicios y récords
+637|Toca un ejercicio para fijar tu récord, ver tu progreso o desactivarlo.
+638|Buscar
+639|Añadir ejercicio propio
+640|Desactivado
+641|Falta material
+642|Última vez
+643|Aún no hecho
+644|Ver vídeos de este ejercicio
+645|Tu récord
+646|Peso (kg)
+647|Guardar
+648|Desde ahora la app calcula con este valor.
+649|Ahora:
+650|Aún sin récord.
+651|Peso por mano.
+652|Incluida la barra de 20 kg.
+653|Máximo estimado a 1 repetición:
+654|Segundos
+655|Repeticiones
+656|Tu mejor marca
+657|Máximo estimado en kg
+658|Peso en kg
+659|Récords
+660|Volver a usar en mi programa
+661|Quitar de mi programa
+662|Tú
+663|Fase de entrenamiento
+664|Fase
+665|Automática, según mis partidos
+666|Material
+667|En qué se basa tu programa
+668|En pretemporada entrenas pesado cuatro veces por semana: dos de tren inferior y dos de tren superior. Es también lo que la mayoría de preparadores físicos de equipos MLB indicaron en un estudio. En temporada pasa a dos sesiones de cuerpo completo, con la más pesada después de tu salida.
+669|Cada sesión tiene la misma estructura: trabajo explosivo mientras estás fresco, un levantamiento principal pesado, accesorios pesados en superseries, luego hipertrofia, core y cuidado del brazo. Tiras más de lo que empujas. Front squat, peso muerto, press con mancuernas y landmine press son la base. El press militar pesado con barra no está incluido, y back squat y press de banca con barra solo están como alternativa, porque cargan más tu hombro de lanzar.
+670|Empiezas con hipertrofia, pasas a fuerza máxima y terminas las últimas 7 semanas antes de tu primer partido con fuerza a velocidad. Tras cada sesión la app ajusta tus pesos. Tras unas tres semanas fuertes viene una más ligera.
+671|Fuentes:
+672|estudio con preparadores físicos de MLB
+673|programa de pretemporada de Driveline
+674|Eric Cressey sobre fuerza para pitchers
+675|. El plan para ti lo hizo la app, no estos entrenadores.
+676|La fuerza es una parte de las 95 mph. Tu mecánica, programa de lanzamiento, sueño y alimentación deciden el resto. La app no sustituye a un entrenador ni a un fisio.
+677|Velocidad inicial (mph)
+678|Jugador
+679|Aún no hay sesiones en estos datos del bullpen.
+680|¿Qué jugador eres tú?
+681|Solo tus sesiones se guardan en Pitcher trainer.
+682|Sin nombre
+683|bullpen nuevo
+684|bullpens nuevos
+685|La clave de copia no es correcta. Cópiala de nuevo desde tu Apps Script.
+686|No se pudieron cargar tus bullpens. Revisa tu internet y el enlace.
+687|Conexión con Twins Bullpen
+688|Automático mediante la copia en la nube de Twins Bullpen: pega la URL de la app web (termina en /exec) y la clave de copia. La app carga tus bullpens nuevos al abrirla.
+689|URL de la app web
+690|Clave de copia
+691|Sin copia en la nube: en la app de bullpen, elige la exportación de copia en Settings y abre ese archivo aquí.
+692|Copia de Twins Bullpen (.json)
+693|Importar
+694|Actualizado
+695|Carga tus bullpens y tu programa tendrá en cuenta lo que lanzas, y en Progreso verás cómo tu entrenamiento afecta a tus bullpens.
+696|Actualizar ahora
+697|Conectar y cargar
+698|Quitar conexión
+699|Zona de strike. Toca primero el objetivo y luego dónde llegó la bola.
+701|vista del catcher
+702|Bola
+705|En juego
+706|mph media
+707|Velo:
+708|Al anotar
+709|Nota de esta sesión
+711|. No cuenta
+712|Nueva serie
+713|% de intensidad.
+714|. Total del bullpen
+715|está hecha. Empieza la siguiente serie o toca Listo.
+716|en esta serie
+717|Lanzamiento
+720|. Toca dónde llegó la bola.
+721|Test hecho. Toca Listo.
+722|Enfoque
+723|: toca la ubicación pedida
+724|2. Toca dónde llegó la bola
+725|, sin objetivo
+726|. Luego la velo
+727|Sin objetivo
+728|Atrás: repetir ubicación pedida
+729|Atrás: repetir último lanzamiento
+730|Nota
+731|Borrar lanzamiento
+732|cm fuera
+733|, enfoque
+734|Cambiar velo
+735|Añadir velo
+736|Sin enfoque
+737|Cambiar tipo de lanzamiento
+738|Nuevo bateador
+739|Nueva cuenta (0-0)
+740|Bateador
+741|Cuenta
+742|en juego
+743|Lanzamientos de enfoque: no cuentan en tus estadísticas
+744|Mantener ubicación pedida
+745|Sí
+746|No
+747|Llevar la cuenta
+748|% recuperado.
+749|En tus propias sesiones viste entonces:
+750|Algo cansado, probablemente apenas lo notarás.
+751|Espera algo menos de velo. Busca control y ritmo y no fuerces la velo.
+752|Tren superior
+753|Puede que estés menos fino. Sube poco a poco y no fuerces nada.
+754|Hoy lanzas
+755|Si lanzas hoy
+756|. Anotado:
+757|% y tren superior
+758|% recuperado: buen día para lanzar con toda la intensidad.
+759|Últimos 7 días
+760|Lanzar
+761|Cada sesión cuenta para tu recuperación y tus entrenamientos.
+762|Anotar long toss
+763|En tu plan de hoy:
+764|Sesiones
+765|Análisis
+766|Plan
+767|Tu mano de lanzar
+768|Necesario para saber si fallas hacia el lado del brazo o del guante.
+769|Tus lanzamientos
+770|Ves estos botones al anotar.
+771|Para un día distinto, toca ese día en Hoy.
+772|Derecha
+773|Izquierda
+774|Aún no hay partidos. Añade tu calendario y la app sabrá cuándo es tu pretemporada.
+775|Tus sesiones
+777|(no cuenta)
+778|% de intensidad
+779|Aún no hay sesiones
+780|Empieza arriba tu primer bullpen. En cada lanzamiento tocas el objetivo y dónde llegó la bola. La app registra lanzamientos, velo y precisión.
+781|Cantidad
+782|Prec.
+784|velo media
+785|, máx.
+786|, no cuenta
+787|Por serie
+788|Intensidad
+789|Lanzamientos
+790|Más y menos se comparan con tu media de
+791|sesiones anteriores.
+792|Tu entrenamiento de hoy se ha ajustado:
+793|Seguir anotando
+794|Borrar sesión
+795|Anotado en la tablet del equipo.
+796|lanzamientos de
+797|sesiones. Lanzamientos de enfoque y sesiones excluidas no cuentan.
+798|30 días
+799|90 días
+800|Todo
+801|Anota primero más lanzamientos con ubicación pedida y aquí verás tu precisión por tipo de lanzamiento y tus patrones.
+803|Mejor lanzamiento
+804|Mayor punto a mejorar
+805|Precisión
+806|% en el objetivo
+807|Fallo medio
+808|Sin un lado fijo hacia el que se va.
+809|Aún pocos datos.
+810|Windup: precisión
+812|después de una
+813|precisa que tu media
+814|igual de precisa que lo normal
+815|, y la fallas
+816|más de lo normal
+817|que lo normal.
+818|Lanzamiento tras una bola
+819|Lanzamiento tras un fallo grande (más de 15 cm)
+820|0-0, primer lanzamiento
+821|Adelante en la cuenta
+822|Igualado (1-1, 2-2)
+823|Atrás en la cuenta
+824|Dos strikes
+825|Tres bolas
+826|Por tipo de lanzamiento
+827|Patrones en secuencia
+828|Cuentas
+829|Los patrones son relaciones en tus propios lanzamientos, no prueba de causa. Cuantos más lanzamientos, más fiables.
+830|Ojo
+831|Fuerte
+832|Aún no hay patrones claros. Una combinación cuenta desde 8 veces, y una diferencia desde 8 puntos de precisión o unos 6 cm de desplazamiento.
+833|Situación
+834|Más lanzado
+835|De sesiones con cuenta. * menos de 15 lanzamientos: aún pocos datos.
+836|Anota bullpens con cuenta o partidos y aquí verás cómo lanzas adelante o atrás en la cuenta.
+837|Tu carga del brazo se calcula cuando hayas anotado dos semanas de sesiones de lanzamiento o long toss.
+838|Estás lanzando un
+839|% más de lo normal.
+840|lanzamientos, frente a una media de
+841|por semana. Una subida tan rápida aumenta el riesgo de molestias en brazo y codo. Haz tus próximas sesiones más cortas o con menos intensidad y sube más poco a poco. Tu tren superior descansa un poco en tus entrenamientos.
+842|, media
+843|por semana.
+844|Mucho menos de lo normal: vuelve a subir poco a poco.
+845|Una proporción segura.
+846|Hoy: test de control.
+847|20 lanzamientos a ubicaciones fijas. La app elige el lanzamiento y la ubicación, tú tocas dónde llegó la bola. Haz antes tu calentamiento normal.
+848|Empezar test de control
+849|Mover
+850|Test de control previsto el
+851|Cancelar
+852|Hacerlo ahora igualmente
+853|Elijo un día en que lanzas de todos modos, tu brazo está recuperado y no hay partido al día siguiente.
+854|Aceptar
+855|Hoy es un buen día para tu test de control.
+856|Consejo: test de control el
+857|Tu último test fue el
+858|. Una vez cada 2 semanas muestra si tu control mejora de verdad.
+859|Un test fijo de 20 lanzamientos mide tu control, y cada 2 semanas ves si mejora.
+860|Hacerlo ahora
+861|Nota
+862|, hasta
+863|De tu app Salud:
+864|App Salud
+865|Un Atajo en tu iPhone envía cada mañana tu sueño, HRV y pulso en reposo a tu script de Google. La app los recoge allí y los pone junto a tus sesiones de lanzamiento.
+866|Primero actualiza tu script de Google con la última versión de
+867|. Luego elige Implementar, Gestionar implementaciones, lápiz, Versión: Nueva versión, Implementar.
+868|Abre la app Atajos, pestaña Automatización, y crea una automatización nueva: Hora del día, 09:00, Diariamente, Ejecutar inmediatamente.
+869|Añade: Buscar muestras de salud. Tipo Análisis del sueño, fecha de inicio en el último 1 día. Filtra el valor por Principal, Profundo y REM (o Dormido en iOS antiguo).
+870|Añade: Obtener detalles de muestras de salud, Duración. Luego Calcular estadísticas, Suma.
+871|Añade: Buscar muestras de salud, Variabilidad de la frecuencia cardiaca, ordenar por más reciente, límite 1. Luego Obtener detalles, Valor. Haz lo mismo para Frecuencia cardiaca en reposo.
+872|Añade: Obtener contenido de URL. URL: la URL de tu app web. Método POST, cuerpo JSON con cuatro campos: key (tu clave de copia), sleep (la suma), hrv y rhr (los dos valores).
+873|Los nombres pueden variar un poco según la versión de iOS. Si no funciona, envíame una captura. El sueño puede llegar en horas, minutos o segundos, el script lo convierte.
+874|Cargar datos de Salud ahora
+875|Conecta primero la copia de Google de arriba. Con tu propio script de Google, un Atajo en tu iPhone puede pasar cada mañana tu sueño, HRV y pulso en reposo.
+876|Fecha
+877|Sesión
+878|Tipo
+879|N.º
+881|Objetivo x (cm)
+882|Objetivo y (cm)
+883|Llegada x (cm)
+884|Llegada y (cm)
+885|Distancia (cm)
+886|Puntuación
+887|Resultado
+889|Enfoque de la serie
+890|Fuente
+891|En objetivo %
+893|Velo media
+894|Velo máx.
+895|Teléfono
+896|Entrenamiento
+897|Ejercicio
+898|Intento de récord
+899|Lanzamientos
+900|Distancia máx. (m)
+901|Sueño (h)
+903|Pulso en reposo
+904|Check-in sueño
+905|Check-in músculos
+906|Check-in brazo
+907|Lanzamientos 7 días
+908|Ratio de carga
+909|Mal
+910|Regular
+911|Bien
+912|Rígido
+913|Fresco
+914|Dolor
+915|Sensible
+916|Acertar ubicaciones
+917|Velo, máxima intensidad
+918|Control de offspeed
+919|Control de la recta
+920|Mecánica
+921|Simulación de partido
+922|Enfoque de esta serie
+923|O escribe tu propio enfoque
+924|Intensidad de esta serie
+925|Lanzamientos en esta serie (opcional)
+926|Pocos datos
+927|Claro
+928|Diferencia pequeña
+929|Aún incierto
+930|Probablemente entre
+931|La diferencia está probablemente entre
+932|, así que puede que no haya diferencia.
+933|¿Cuánto control te cuesta lanzar al 100%?
+934|Al 95-100% de intensidad eres
+935|preciso que al 85% o menos, en el mismo bullpen.
+936|Entonces lanzas
+937|mph más fuerte.
+938|Cada mph extra te cuesta unos
+939|puntos de precisión.
+940|Anota la velo para ver también cuánta velocidad ganas.
+941|Necesario: bullpens con al menos una serie al 95-100% y una al 85% o menos.
+942|¿Qué tan rápido pierdes control al 100%?
+943|Desde el lanzamiento
+944|de una serie al 100% tu precisión baja, en
+945|puntos respecto a tus 5 primeros lanzamientos.
+946|Aún no hay un punto claro en que tu control caiga.
+947|Tu velo baja de tus 5 primeros a tus 5 últimos lanzamientos en
+948|Necesario: series al 95-100% de al menos 10 lanzamientos con ubicación pedida.
+949|¿Empeora tu recta a medida que avanza el bullpen?
+950|Después del lanzamiento 35 tu recta es
+951|precisa que en tus 20 primeros lanzamientos, con la misma intensidad.
+952|Necesario: bullpens de al menos 35 lanzamientos con rectas a la misma intensidad al principio y después del 35.
+953|¿Lanzas peor justo después de una serie al 100%?
+954|Una serie suave justo después de una serie al 100% es
+955|precisa que tus otras series suaves del mismo bullpen.
+956|Necesario: bullpens con una serie suave justo después de una al 100%, y otra serie suave que no vaya después de una.
+957|Sin enfoque
+958|Series e intensidad
+959|Estos análisis comparan series dentro del mismo bullpen, así que un día bueno o malo no cuenta. Un bullpen dice poco: una conclusión solo pasa a Claro cuando la diferencia se mantiene en varios bullpens.
+960|con series.
+961|días hasta el 1 de abril. Con 2 bullpens con series por semana tendrás unos
+962|para entonces, suficiente para conclusiones fiables.
+963|Datos
+964|Por enfoque
+965|Series
+966|Velo solo de series al 90% o más.
+967|, hecho
+968|, en curso
+969|, unos
+970|lanzamientos anotados
+971|Hoy
+972|¿Qué tan recuperado estás?
+973|Estimado a partir de tus entrenamientos, sesiones de lanzamiento y otras actividades.
+974|Toca un día para cambiar lo que lanzas ese día. Si te saltas algo o lanzas más, el plan se mueve solo.
+975|Ver tu sesión
+976|Ir a Lanzar
+977|Ver tu entrenamiento
+978|Ir a tu entrenamiento
+979|¿Cómo estás?
+980|Tus respuestas ajustan el entrenamiento de hoy.
+981|Sueño
+982|Músculos
+983|Brazo de lanzar
+984|Tiempo
+988|Todo lo que carga tu brazo se ha quitado de tu entrenamiento. Hoy no lances, y que te vea un fisio (deportivo) o un médico si sigue, vuelve o notas pérdida de fuerza u hormigueo.
+989|lanzamientos hechos.
+990|Anota tus primeras sesiones de lanzamiento en Lanzar. Luego verás aquí cómo tus entrenamientos afectan a tu velo, precisión y strike%.
+991|Sin diferencia
+992|Mixto
+993|Peor
+994|Mejor
+995|Sin diferencia clara en
+996|cuentan: con al menos 8 lanzamientos, sin lanzamientos de enfoque ni sesiones excluidas. Son relaciones, no prueba de causa.
+997|, comparado con
+998|Aún no hay relaciones. Por situación necesitas al menos 3 sesiones, fresco y cansado. Ahora
+999|cuenta 1 sesión
+1000|cuentan
+1001|Aún faltan sesiones para:
+1002|sesión cuenta
+1003|sesiones cuentan
+1004|Tu programa ya lo tiene en cuenta: el día antes de lanzar, la app no programa pesado lo que a ti te sale peor.
+1005|frente a los 3 meses anteriores
+1006|% de
+1007|Velo
+1008|Lanzamiento más rápido (mph)
+1009|Carga del brazo
+1010|Fuerza
+1011|Últimos récords
+1012|Series en los últimos 7 días
+1013|Relaciones entre entrenamiento y lanzamiento
+1014|Peso corporal
+1015|En pitchers universitarios, el peso corporal fue lo que más se relacionó con la velocidad de la recta, seguido de la masa muscular. Crecer ayuda, siempre que sea sobre todo músculo.
+1016|Registro
+1017|Añadir entrenamiento olvidado
+1018|Objetivo alcanzado
+1019|Camino a
+1020|Fija un nuevo objetivo en Ajustes.
+1021|mph por delante. Empezaste en
+1022|Relaciones
+1023|Cuerpo
+1024|Lanzamiento más rápido por día en mph
+1025|Anota la velo en tus sesiones o mídela abajo y verás tu línea hacia
+1026|Últimos 30 días,
+1027|en el objetivo
+1028|Precisión por sesión
+1029|Strike% por sesión
+1030|Aún no hay sesiones de lanzamiento.
+1031|Empieza tu primer bullpen
+1032|Puntuación de control
+1033|en tu último test
+1034|respecto al anterior
+1035|Puntuación de control por test
+1036|Aún no has hecho un test de control. La app sugiere un día en Lanzar.
+1037|Semana hasta el
+1038|Lanzamientos por semana. Los lanzamientos cuentan según intensidad, el long toss según tu nota.
+1039|Máximo estimado a 1 repetición, de tus series anotadas.
+1040|kg en 4 semanas
+1041|Máximo estimado
+1042|Tras tus primeros entrenamientos verás aquí cuánto te haces más fuerte.
+1043|Tu primer récord aparece aquí cuando levantes más que tu mejor marca anterior.
+1044|Peso corporal en kg
+1045|Aún no hay nada anotado.
+1046|La clave de copia ya no es correcta.
+1047|El último intento falló. La app lo intentará de nuevo
+1048|cambios pendientes.
+1049|Última copia:
+1050|. Está todo.
+1051|Copia automática en Google Drive
+1052|Conectado.
+1053|Cada cambio va a la carpeta Pitcher trainer back-up de tu propio Google Drive. Una vez al día se añade una copia completa, y la hoja Pitcher trainer data se actualiza con todos tus lanzamientos, sesiones, entrenamientos, long toss y valores diarios. Con Hacer copia ahora la actualizas al momento.
+1054|Hacer copia ahora
+1055|Conecta tu propia cuenta de Google y todo estará también en tu Google Drive. Si pierdes el teléfono, lo restauras enseguida. Gratis, y una sola vez 5 minutos en tu portátil.
+1056|En tu portátil ve a script.google.com, entra con tu cuenta de Google y elige Nuevo proyecto.
+1057|Pega el contenido de
+1058|y guarda.
+1059|Arriba elige la función setup y haz clic en Ejecutar. Da permiso. Copia la clave del registro de ejecución.
+1060|Haz clic en Implementar, Nueva implementación, tipo App web. Ejecutar como: Yo. Acceso: Cualquiera. Copia la URL que termina en /exec.
+1061|Pega la URL y la clave abajo.
+1062|Conectar
+1063|Aún no has hecho ninguna copia.
+1064|Tus datos
+1065|Sesiones guardadas:
+1066|Copiar datos
+1067|Restaurar
+1068|Todo está en este teléfono: sesiones, pesos, récords, velo y calendario. Si borras la app, eso también desaparece. Guarda de vez en cuando una copia en Archivos o iCloud.
+1069|¿Pasas a la app de tu pantalla de inicio? Copia aquí tus datos y pégalos allí en Restaurar.
+1070|Entrenos
+1071|Progreso
+1072|Siguiente serie
+1073|Elegido
+1074|¿No está en la lista? Crea tu propio ejercicio
+1075|En este orden:
+1076|Elige abajo tus ejercicios. La app rellena series, repeticiones y peso por ti.
+1077|Nombre
+1078|Guardar entrenamiento
+1079|Crear ejercicio propio
+1080|Editar entrenamiento
+1081|Borrar entrenamiento
+1082|Empezar serie
+1083|Número de lanzamientos
+1084|Distancia más larga en metros (opcional)
+1085|¿Qué tan duro, de 1 a 10?
+1086|1 es calentar suave, 10 es darlo todo.
+1087|Editar long toss
+1088|Borrar
+1089|Indica una fecha y el número de lanzamientos.
+1090|Long toss guardado. Tu carga se ha actualizado.
+1091|Datos de Salud de hoy cargados.
+1092|Aún no hay datos de Salud de hoy. ¿Funciona tu Atajo?
+1093|¿Lanzas en series? Empieza con la serie 1. Al anotar, empieza la siguiente con Nueva serie.
+1094|No contar toda la sesión, estoy experimentando
+1095|deshecho. Toca otra vez dónde llegó la bola.
+1096|Lanzamiento deshecho. Elige otro tipo si hace falta y toca otra vez dónde llegó la bola. Atrás otra vez también deshace la ubicación pedida.
+1097|Tipo del lanzamiento
+1098|Nota del lanzamiento
+1099|Velo del lanzamiento
+1100|¿No medido? Toca Omitir o apaga el interruptor sobre la zona.
+1101|Omitir
+1102|Borrar
+1103|Atrás
+1104|Indica una velo entre 40 y 110 mph.
+1105|¿Con cuánta intensidad fue esta sesión?
+1106|Por debajo del 90% tu velo no cuenta en tus estadísticas de velo, y la sesión carga menos tu brazo.
+1107|Terminar sesión
+1108|¿Seguro? Toca otra vez
+1109|Sesión borrada.
+1110|Pega la URL de la app web, que empieza por https://script.google.com/
+1111|Indica también la clave de copia.
+1112|Probando conexión…
+1113|Conectado. Tus datos ahora también están en tu Google Drive.
+1114|La clave de copia no es correcta.
+1115|La conexión falló. Revisa la URL y que la app web esté en Cualquiera.
+1116|La copia falló. Revisa tu internet.
+1117|Copia hecha.
+1118|Conexión quitada. Lo que ya está en tu Google Drive se queda allí.
+1119|Usa la misma URL y clave que en tu teléfono anterior. Las encuentras en tu proyecto de Apps Script.
+1120|Indica primero la URL y la clave.
+1121|Aún no hay copia en ese Google Drive.
+1122|No se pudo restaurar. Revisa tu internet, la URL y la clave.
+1123|Pega la URL de la app web de tu Apps Script, que empieza por https://script.google.com/
+1124|Cargando bullpens…
+1125|Elige primero el archivo de copia de Twins Bullpen.
+1126|Esto no es una copia de Twins Bullpen.
+1127|Conexión quitada. Tus bullpens cargados se quedan.
+1129|No se pudo hacer la copia. Usa Copiar datos.
+1130|Datos copiados. Pégalos en la app en Restaurar.
+1131|Selecciona todo y copia
+1132|Restaurar datos
+1133|Elige tu copia
+1134|O pega tus datos copiados
+1135|Siguiente
+1136|Esto no es una copia válida de Pitcher trainer.
+1137|¿Reemplazar todo?
+1138|La copia contiene
+1139|sesiones de lanzamiento y
+1140|partidos. Lo que hay ahora en la app (
+1141|sesiones de lanzamiento) se reemplazará.
+1142|Reemplazar
+1143|Tus datos se han restaurado.
+1144|Tus datos solo están en este dispositivo.
+1145|Indica primero tu peso corporal.
+1146|Ajustar
+1147|Nuevo récord:
+1148|Buen intento. Tus próximos pesos lo tienen en cuenta.
+1149|Las próximas series están en
+1150|Marca primero al menos una serie.
+1151|¿Borrar esta sesión?
+1152|Las series anotadas de
+1153|desaparecerán. No se puede deshacer.
+1154|Guardar
+1155|Indica un peso válido.
+1156|Récord guardado.
+1157|Indica una velo en mph.
+1158|Velo guardada.
+1159|Indica tu peso en kilos.
+1160|Peso guardado.
+1161|Lanzar este día
+1162|Como siempre (
+1163|Añadir actividad
+1164|Rival
+1165|Tu papel
+1166|Editar partido
+1167|Borrar partido
+1168|Elige una fecha.
+1169|Desmarca lo que no sea correcto.
+1170|Añadir al calendario
+1171|No se encontraron fechas nuevas. Pon una fecha por línea, como 3-4-2027, seguida del rival.
+1172|Sesión olvidada
+1173|Sesión
+1174|Vacía, elijo yo los ejercicios
+1175|Rellenar
+1176|Elige un día hasta hoy incluido.
+1177|Ya hay una sesión este día.
+1178|¿Seguro? Las series desaparecerán
+1179|Este ya está en tu sesión.
+1180|Elige al menos un ejercicio.
+1181|Entrenamiento guardado.
+1182|Entrenamiento guardado y preparado para hoy.
+1183|¿Qué anotas?
+1184|Peso y repeticiones
+1185|Solo repeticiones
+1186|Grupo muscular principal
+1187|El grupo muscular decide cómo cuenta el ejercicio para tu recuperación.
+1188|Ponle un nombre al ejercicio.
+1189|¿Qué hiciste?
+1190|Minutos
+1191|¿Qué tan duro fue?
+1192|¿Qué cargaste?
+1193|¿Lanzaste? Indícalo en Calendario tocando el día.
+1194|Editar actividad
+1195|Borrar actividad
+1196|Indica una fecha y el número de minutos.
+1197|Elige qué cargaste, para que tu recuperación sea correcta.
+1198|Actividad
+1199|Guardado. Tu programa se ha ajustado.
+1201|Indica un número mayor que 0.
+1202|Guardado.
+1203|Hay una versión nueva.

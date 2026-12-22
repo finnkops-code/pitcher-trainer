@@ -1,0 +1,235 @@
+// Trainingslogica. Alles is afgeleid van wat je logt, dus een correctie achteraf werkt overal door.
+const DEF={profile:{bw:null,velo:91,goal:95,min:90,eq:{bar:1,db:1,cable:1,lat:1,mb:1,aq:1,rack:1,bench:1,pullup:0},max:{bar:120,db:40,cable:100},step:{bar:2.5,db:2,cable:2.5},mb:"1, 3, 9",aq:10,phase:"auto",setup:0},lifts:{},games:{list:[]},throws:{week:{},over:{},lt:[],ctp:null},logs:{velo:[],bw:[],chk:{},health:{}},own:{list:[],ex:[],acts:[]},bp:{list:[],player:"",sync:0},pens:{}};
+const pad=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),dt=s=>{const[a,b,c]=s.split("-");return new Date(+a,b-1,+c,12)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)},diff=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
+const f1=(n)=>1+(Math.max(1,n)-1)/30, e1=(w,n)=>w*f1(n), lim=(x,a,b)=>Math.min(b,Math.max(a,x));
+const doneSets=it=>it.sets.filter(s=>s.d&&s.r>0);
+const clean=(t,n)=>String(t??"").replace(/'/g,"’").replace(/[<>&"`]/g,"").replace(/\s+/g," ").trim().slice(0,n||50);
+// Eigen oefeningen worden gewone oefeningen; eigen workouts krijgen hun zwaarte uit wat je echt deed.
+function reg(c){if(c.profile.mb=="3, 5")c.profile.mb="1, 3, 9";
+ if(c.profile.eqv!=2){const q=c.profile.eq;for(const k of["bar","db","cable","lat","mb","aq"])q[k]=1;if(!q.rack&&!q.bench){q.rack=q.bench=1;q.pullup=0}c.profile.eqv=2}
+ for(const o of c.own.ex){const n=clean(o.n)||"自分の種目",g=GRP[o.g]?o.g:"core";EX[o.id]={n,q:n,m:["w","bw","sec"].includes(o.m)?o.m:"w",load:o.m=="w"?"free":undefined,lo:o.m=="sec"?20:6,hi:o.m=="sec"?90:30,g:{[g]:1},arm:["push","pull","arm"].includes(g)?1:0,light:g=="arm"||g=="core"?1:0,own:1,why:"自分の種目。",c:[],eq:"",A:[58,50,60,24,63,48,60,48,64,90,56,90,1,1,-1,-1],B:[58,50,60,24,78,14,74,14,64,90,56,90,1,1,-1,-1]}}}
+const sName=s=>s.type=="OW"&&s.name?clean(s.name):TPL[s.type].n;
+function traits(s){const T=TPL[s.type]||{};if(s.type!="OW")return T;let l=0,u=0,h=0;for(const i of s.items){const k=EX[i.ex];if(!k||k.light||k.mob)continue;const n=doneSets(i).length||(s.status=="plan"?i.sets.length:0);l+=n*((k.g.legs||0)+(k.g.hinge||0));u+=n*((k.g.push||0)+(k.g.pull||0));if(k.m=="w")h+=n}return{heavy:h>=8,low:l>=6,up:u>=6}}
+const isHeavy=s=>traits(s).heavy;
+const actHeavy=a=>a.i>=3&&a.min>=40;
+const trained=s=>s.status=="done"||s.items.some(i=>doneSets(i).length);
+
+function replay(c){
+ const st={},bw=c.profile.bw||85,get=id=>st[id]||(st[id]={e:EX[id].rt?EX[id].rt*bw:null,est:true,last:null,best:null,reps:null,hist:[],prs:[],tried:null});
+ for(const id in EX)get(id);
+ const ev=[];
+ for(const id in c.lifts){const p=c.lifts[id]&&c.lifts[id].pr;if(EX[id]&&p&&p.w>0)ev.push({t:p.ts||0,id,p})}
+ for(const s of Object.values(c.sessions))if(trained(s))ev.push({t:s.ts||+dt(s.date),s});
+ ev.sort((a,b)=>a.t-b.t);
+ for(const v of ev){
+  if(v.p){const x=get(v.id);x.e=e1(v.p.w,v.p.r||1);x.est=false;x.best={w:v.p.w,r:v.p.r||1,date:iso(new Date(v.t)),man:1};continue}
+  for(const it of v.s.items){const x=EX[it.ex]&&get(it.ex),D=doneSets(it);if(!x||!D.length&&!it.sets.some(s=>s.top&&s.d))continue;
+   const k=EX[it.ex],date=v.s.date;x.last=date;
+   if(k.m!="w"){const b=Math.max(...D.map(s=>s.r));if(!x.best||b>x.best.r)x.best={w:0,r:b,date};
+    if(!k.fix&&k.m!="mb"){const hit=D.every(s=>s.r>=s.tr);x.reps=hit&&it.eff!=0?Math.min(k.hi,b+(k.m=="sec"?5:1)):Math.max(k.lo,hit?b:b-1)}x.hist.push({date,e:b});continue}
+   for(const s of D)if(!x.best||s.w>x.best.w){const old=x.best;x.best={w:s.w,r:s.r,date};if(old)x.prs.push({date,w:s.w,r:s.r,old:old.w})}
+   for(const s of it.sets)if(s.top&&s.d){x.tried=date;if(s.r>0)x.e=Math.max(x.e,e1(s.w,s.r));else x.e*=.97;x.est=false}
+   const W=D.filter(s=>!s.top);
+   if(W.length&&!k.reps){const ef=it.eff==null?it.rir:it.eff,obs=Math.max(...W.map(s=>e1(s.w,s.r+ef)));
+    const plan=it.sets.filter(s=>!s.top).length,hit=W.every(s=>s.r>=s.tr&&s.w>=s.tw)&&W.length>=plan/2;
+    if(x.est){x.e=x.e==null?obs:lim(obs,x.e*.4,x.e*2.5);x.est=false}
+    else if(obs>x.e)x.e=Math.min(obs,x.e*1.05);
+    else if(hit){const d=ef-it.rir;if(!it.easy)x.e*=d>0?1.025:d==0?1.015:d==-1?1:.985}
+    else if(ef<3&&!it.easy)x.e=Math.max(x.e*.95,(2*x.e+obs)/3);
+    x.hist.push({date,e:x.e})
+   }else if(k.reps&&W.length){const w=Math.max(...W.map(s=>s.w)),ok=W.every(s=>s.r>=s.tr);x.est=false;x.e=ok?w+stepW(c,k):w;x.hist.push({date,e:w})}
+  }
+ }
+ return st}
+
+function throwLvl(c,d){
+ const g=c.games.list.filter(g=>g.date==d);let l=c.throws.over[d]!=null?+c.throws.over[d]:+(c.throws.week[dt(d).getDay()]||0),game=null;
+ for(const x of g){if(x.role=="start"){l=5;game=x}else if(x.role=="maybe"){l=Math.max(l,4);game=game||x}}
+ const B=bpAll(c).filter(x=>x.date==d),LT=(c.throws.lt||[]).filter(x=>x.date==d);for(const x of LT)l=Math.max(l,+x.rpe>=8||+x.dist>=60?3:2);for(const x of B)l=Math.max(l,x.kind=="gm"?5:x.kind=="is"?4:3);
+ return{l,game,any:g,bp:B,lt:LT}}
+
+// ---- Gooisessies op de telefoon
+const PT={FB:"ストレート",SI:"シンカー",CT:"カットボール",SL:"スライダー",SW:"スイーパー",CB:"カーブ",CH:"チェンジアップ",SP:"スプリット",KN:"ナックル"};
+const PCOL={FB:"#d62828",SI:"#f77f00",CT:"#9c6644",SL:"#2a9d8f",SW:"#06b28a",CB:"#5a3ad1",CH:"#3a86ff",SP:"#9d4edd",KN:"#6c757d"};
+const TK={bp:"Bullpen",sim:"カウントありブルペン",gm:"試合",ct:"制球テスト"};
+const _ba=new WeakMap();
+// Alle gooisessies: eigen (telefoon) plus opgehaald van de teamtablet, als samenvatting.
+function bpAll(c){const P=c.pens||{},key=(c._pv||0)+"|"+Object.keys(P).length+"|"+(c.bp?c.bp.list.length+":"+c.bp.sync:""),h=_ba.get(P);if(h&&h.key==key&&h.bp===c.bp)return h.v;
+ const own=Object.values(P).filter(s=>s&&Array.isArray(s.pitches)&&s.pitches.length).map(s=>({...bpSum({...s,kind:s.kind=="gm"?"gm":"bp"}),own:1,pk:s.kind})),ids=new Set(own.map(x=>x.id));
+ const v=own.concat((c.bp&&c.bp.list||[]).filter(x=>!ids.has(x.id))).sort((a,b)=>a.t-b.t);_ba.set(P,{key,bp:c.bp,v});return v}
+
+// ---- Armbelasting: worpen van de laatste 7 dagen tegen het weekgemiddelde van de 4 weken ervoor
+function dayLoad(c,d){let n=0;for(const x of bpAll(c))if(x.date==d)n+=x.n*(x.int?Math.max(.5,x.int/100):1);for(const t of c.throws.lt||[])if(t.date==d)n+=t.n*lim((+t.rpe||5)/10,.3,1);return n}
+function wLoad(c,d){let a=0,ch=0,first=null;for(let i=0;i<28;i++){const x=dayLoad(c,add(d,-i));if(i<7)a+=x;ch+=x;if(x)first=i}
+ const wk=ch/4,ok=first!=null&&first>=13&&wk>=20;return{a:Math.round(a),wk:Math.round(wk),r:ok?a/wk:null,hi:ok&&a/wk>1.3&&a>=40}}
+// ---- Command-test: vaste locaties, advies wanneer
+const CTL=[["高め・腕側",3.5,4],["高め・グラブ側",13.5,4],["低め・腕側",3.5,18],["低め・グラブ側",13.5,18],["低め・真ん中",8.5,18.5]];
+function ctPlan(c){const H=c.profile.hand=="L"?"L":"R",A=(c.profile.ars&&c.profile.ars.length?c.profile.ars:["FB","CH","SL"]).slice(0,3),L=[];
+ const pts=[...A,A[0]].slice(0,4);for(const t of pts)for(const[n,x,y]of CTL)L.push({t,n,x:H=="R"?x:17-x,y});
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=L.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}
+function ctLast(c){const l=Object.values(c.pens||{}).filter(s=>s.kind=="ct"&&s.status=="done").map(s=>iso(new Date(s.date))).sort();return l[l.length-1]||null}
+function ctOk(c,d,chk0){const T=throwLvl(c,d),tm=throwLvl(c,add(d,1));if(T.game||tm.game||T.l<2||T.l>3)return false;if(wLoad(c,d).hi)return false;if(d==iso(new Date())){const r=recovery(c,d,chk0);if(r.arm<70||chk0&&chk0.arm&&chk0.arm<3)return false}return true}
+function ctAdvice(c,d,chk0){const L=ctLast(c),due=L?add(L,14):d,from=due>d?due:d;for(let i=0;i<14;i++){const x=add(from,i);if(ctOk(c,x,i==0&&x==d?chk0:null))return{date:x,due,last:L}}return{date:null,due,last:L}}
+// Gezondheid en check-in rond een gooidag: slaap (1 slecht, 3 goed), HRV t.o.v. eigen gemiddelde, armgevoel, belasting.
+function hRow(c,d){const H=c.logs.health||{},K=c.logs.chk||{},h=H[d],k=K[d]||{};let sl=null;if(h&&+h.s>0)sl=+h.s<6.5?1:+h.s>=7.5?3:2;else if(k.sleep)sl=k.sleep;
+ let hrv=null;if(h&&+h.hrv>0){const p=[];for(let i=1;i<=30;i++){const q=H[add(d,-i)];if(q&&+q.hrv>0)p.push(+q.hrv)}if(p.length>=5)hrv=+h.hrv/(p.reduce((a,b)=>a+b,0)/p.length)}
+ return{sl,hrv,ac:k.arm||null,wr:wLoad(c,add(d,-1)).r}}
+// ---- Twins Bullpen: belasting van gelogde bullpens en verbanden met je training
+const BPK={bp:"Bullpen",is:"紅白戦",gm:"試合"};
+const bpBest=c=>Math.max(+c.profile.velo||0,...c.logs.velo.map(v=>+v.v||0),...bpAll(c).map(x=>+x.vm||0));
+function bpLoad(c,B){const best=bpBest(c);let u=0;for(const x of B){let f=x.kind=="gm"?1.3:x.kind=="is"?1.15:1;if(x.int)f=lim(Math.pow(x.int/100,1.5)*1.1,.35,1.35)*(x.kind=="gm"?1.1:1);else if(x.va&&best)f=lim(1+(x.va-(best-5))*.06,.75,1.35)*(x.kind=="gm"?1.1:1);u+=(+x.n||0)*f}
+ const k=lim(u/32,.3,2.5);return{arm:34*k,pull:18*k,legs:10*k,hinge:10*k}}
+function bpSum(s){const all=s.pitches.filter(p=>p&&isFinite(+p.x)),reg=s.excl?[]:all.filter(p=>!p.f),use=reg.length?reg:all,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,r1=x=>x==null?null:Math.round(x*10)/10,
+ t=use.filter(p=>p.tx!=null&&isFinite(+p.tx)),ds=t.map(p=>Math.hypot(p.x-p.tx,p.y-p.ty)),V=a=>a.map(p=>+p.v).filter(v=>v>40&&v<110),PI=p=>{if(s.sets&&s.sets.length){const t=s.sets[Math.min(p.si||0,s.sets.length-1)];return t&&+t.int||null}return+s.int||null},wI=all.map(PI).filter(Boolean),hv=use.filter(p=>{const i=PI(p);return i==null||i>=90}),va=V(hv),vr0=V(use),vm=V(all),d=new Date(s.date);
+ return{id:clean(s.id,40),date:iso(d),t:+d||0,kind:BPK[s.kind]?s.kind:"bp",n:all.length,nr:reg.length,ex:s.excl?1:0,acc:r1(avg(ds.map(x=>Math.max(0,Math.min(100,100*(1-(x-2)/12)))))),hit:t.length?r1(ds.filter(x=>x<=6).length/t.length*100):null,sp:use.length?r1(use.filter(p=>p.r!="B").length/use.length*100):null,va:r1(avg(va)),vr:r1(avg(vr0)),int:wI.length?Math.round(avg(wI)):null,vm:vm.length?Math.max(...vm):null,foc:clean(s.focus,80)}}
+const FAC=[{k:"sl",n:"睡眠不足",d:"睡眠6.5時間未満、またはチェックインで悪い",A:r=>r.sl==1,B:r=>r.sl==3},{k:"hrv",n:"HRVがいつもより低い",d:"HRVが平均より10%以上低い",A:r=>r.hrv!=null&&r.hrv<.9,B:r=>r.hrv!=null&&r.hrv>=1},{k:"ac",n:"チェックインで投球腕に違和感",A:r=>r.ac&&r.ac<=2,B:r=>r.ac==3},{k:"wr",n:"いつもよりかなり多く投げた",d:"直前7日間で週平均より30%多い",A:r=>r.wr!=null&&r.wr>1.3,B:r=>r.wr!=null&&r.wr<=1.1},{k:"lo",n:"脚が疲れている",d:"脚の回復が75%未満",A:r=>r.lo<75,B:r=>r.lo>=85},{k:"up",n:"上半身に負荷",d:"胸と背中の回復が75%未満",A:r=>r.up<75,B:r=>r.up>=85},{k:"arm",n:"投球腕がまだ回復していない",d:"腕の回復が60%未満",A:r=>r.arm<60,B:r=>r.arm>=85},
+ {k:"yl",n:"前日に脚の高強度トレーニング",A:r=>r.yl,B:r=>!r.yl&&!r.yu},{k:"yu",n:"前日に上半身の高強度トレーニング",A:r=>r.yu,B:r=>!r.yl&&!r.yu},{k:"sd",n:"同じ日に先に筋トレ",A:r=>r.sd,B:r=>!r.sd}];
+const MET=[["va","球速",.7,"mph","高い","低い"],["acc","精度",4,"ポイント","高い","低い"],["sp","strike%",5,"procentpunt","hoger","lager"]];
+const _bi=new WeakMap();
+function bpIns(c){const all=bpAll(c),L=all.filter(x=>!x.ex&&x.nr>=8),last=L.reduce((a,x)=>x.date>a?x.date:a,""),key=L.length+"|"+Object.values(c.sessions).filter(s=>s.date<=last&&trained(s)).length+"|"+c.own.acts.length,h=_bi.get(all);
+ if(h&&h.key==key)return h.v;
+ const S=Object.values(c.sessions).filter(trained),rows=L.map(x=>{const r=recovery(c,x.date),y=S.find(s=>s.date==add(x.date,-1)),Y=y?traits(y):{};return{...x,lo:(r.legs+r.hinge)/2,up:(r.push+r.pull)/2,arm:r.arm,yl:Y.heavy&&Y.low?1:0,yu:Y.heavy&&Y.up?1:0,sd:S.some(s=>s.date==x.date&&(s.ts||0)<x.t)?1:0,...hRow(c,x.date)}});
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,hurt={},res=FAC.map(f=>{const A=rows.filter(f.A),B=rows.filter(f.B),m=MET.map(([k,n,th,u,up,dn])=>{const a=A.map(r=>r[k]).filter(v=>v!=null),b=B.map(r=>r[k]).filter(v=>v!=null);if(a.length<3||b.length<3)return{k,n,u,up,dn,na:a.length,nb:b.length};const df=mean(a)-mean(b);return{k,n,u,up,dn,na:a.length,nb:b.length,df,sig:Math.abs(df)>=th}});
+  if(m.some(x=>x.sig&&x.df<0))hurt[f.k]=1;return{...f,nA:A.length,nB:B.length,m}});
+ const v={rows,res,hurt,n:L.length};_bi.set(all,{key,v});return v}
+
+function phase(c,d){
+ const P=(k,why,left)=>({k,why,left});
+ if(c.profile.phase&&c.profile.phase!="auto")return P(c.profile.phase,"手動で設定");
+ const G=c.games.list.map(g=>diff(g.date,d)).sort((a,b)=>a-b),nx=G.find(x=>x>=0),pv=[...G].reverse().find(x=>x<0);
+ if(nx!=null&&(nx<=7||(pv!=null&&pv>=-14&&nx<=21)))return P("sea",nx?"次の試合まで "+nx+(nx==1?" 日":" 日"):"試合日",nx);
+ if(pv!=null&&pv>=-14&&(nx==null||nx>28))return P("tra","直近の試合が終わったばかり",nx);
+ if(nx!=null){const w=Math.ceil(nx/7),t="あと "+w+(w==1?" 週":" 週")+" で最初の試合";return nx<=49?P("pow",t,nx):nx<=112?P("str",t,nx):P("hyp",t,nx)}
+ const s0=Object.keys(c.sessions).sort()[0]||d,w=Math.floor(Math.max(0,diff(d,s0))/7)%16;
+ return w<6?P("hyp","オフシーズン。カレンダーにまだ試合がありません"):w<12?P("str","オフシーズン。カレンダーにまだ試合がありません"):P("pow","オフシーズン。カレンダーにまだ試合がありません")}
+
+function past(c,d){return Object.values(c.sessions).filter(s=>s.date<d&&trained(s))}
+function deload(c,d,ph){
+ if(!["hyp","str","pow"].includes(ph))return false;
+ const p=past(c,d),dl=p.filter(s=>s.deload&&diff(d,s.date)<=27).map(s=>s.date).sort()[0];
+ if(dl)return diff(d,dl)<7;
+ return p.filter(s=>isHeavy(s)&&diff(d,s.date)<=23).length>=(ph=="pow"?9:12)}
+
+function recovery(c,d,chk){
+ const f={legs:0,hinge:0,push:0,pull:0,arm:0,core:0};
+ for(const s of past(c,d)){const n=diff(d,s.date);if(n>9)continue;
+  for(const it of s.items){const k=EX[it.ex];if(!k)continue;const q=doneSets(it).length*8*(it.eff!=null&&it.eff<=0?1.25:1)*(it.easy?.7:1)*(k.light?.4:1);for(const g in k.g)f[g]+=q*k.g[g]*Math.pow(.5,n/(g=="arm"?1.2:1))}}
+ for(const a of c.own.acts){const n=diff(d,a.date);if(n<0||n>6)continue;const q=Math.min(85,(+a.min||0)/60*[0,12,28,50][a.i]);for(const g of a.g)if(g in f)f[g]+=q*Math.pow(.5,n)}
+ const T=[{},{arm:4},{arm:16,pull:8},{arm:34,pull:18,legs:10,hinge:10},{arm:48,pull:26,legs:15,hinge:15},{arm:62,pull:36,legs:22,hinge:24}];
+ for(let n=1;n<7;n++){const th=throwLvl(c,add(d,-n)),t=th.bp.length||th.lt.length?bpLoad(c,[...th.bp,...th.lt.map(x=>({kind:"bp",n:x.n*.6,int:lim((+x.rpe||5)*10,30,100)}))]):T[th.l];for(const g in t)f[g]+=t[g]*Math.pow(.5,n-.5)}
+ const m=chk&&chk.mus==1?1.35:1,r={};
+ for(const g in f)r[g]=Math.round(100-Math.min(100,f[g]*m));
+ if(chk&&chk.arm==2)r.arm=Math.max(0,r.arm-25);if(chk&&chk.arm==1)r.arm=0;
+ return r}
+
+function pick(c,d,chk){
+ const P=phase(c,d),ph=PH[P.k],rec=recovery(c,d,chk),p=past(c,d),I=bpIns(c),hLo=I.hurt.lo||I.hurt.yl,hUp=I.hurt.up||I.hurt.yu,T=throwLvl(c,d),tm=throwLvl(c,add(d,1)),ys=throwLvl(c,add(d,-1)),on=n=>p.find(s=>s.date==add(d,-n)),why=[];
+ const R=(type,...w)=>({type,why:w,rec,P,T,tm});
+ if(T.l>=4&&T.game)return R("PR",T.game.role=="start"?"今日は登板日。アクティベーションのみ、重いトレーニングはなし。":"今日は登板の可能性あり。アクティベーションのみ。");
+ const act=n=>c.own.acts.filter(a=>a.date==add(d,-n)),hv=n=>on(n)&&isHeavy(on(n))||act(n).some(actHeavy),tired=act(0).some(actHeavy);let run=0;while(on(run+1)&&on(run+1).type!="RE"||act(run+1).some(a=>a.i>1))run++;
+ if(run>=6)return R("RE","6日連続でトレーニングしました。今日は休んで成長する日。");
+ if(tired)return R("RC","今日はすでに強度の高い活動をしました。これで終わりにするか、軽い運動だけにしましょう。");
+ if(tm.game)return R("RC","明日は試合。今日はフレッシュに。");
+ const W=wLoad(c,add(d,-1)),wHi=W.hi;let h7=0;for(let n=1;n<7;n++)if(hv(n))h7++;const two=hv(1)&&hv(2);
+ if(h7>=ph.cap)return R("RC","今週はすでに "+h7+" 回の高強度トレーニングをしました。この時期には十分な刺激です。");
+ if(two)return R("RC","2日続けて高強度でした。今日は軽めにして、明日全力を出しましょう。");
+ if(P.k=="sea"&&hv(1))return R("RC","昨日は高強度でした。シーズン中は間に軽い日を入れます。");
+ const cand=P.k=="sea"?["FA","FB"]:["LA","UA","LB","UB"],lastOf=t=>{const x=p.filter(s=>s.type==t).map(s=>s.date).sort().pop();return x?Math.min(10,diff(d,x)):10};
+ const sc=cand.map(t=>{const k=TPL[t],r=Math.min(...k.g.map(g=>g=="arm"?rec[g]+30:rec[g]));let v=r+lastOf(t)*7;
+  if(k.up){if(wHi)v-=40;if(T.l>=3)v-=18;if(ys.l>=3)v-=18;if(tm.l>=3)v-=hUp?60:25;if(chk&&chk.arm<3)v-=40}
+  if(k.low){if(T.l>=3)v+=12;if(ys.l>=3)v+=6;if(tm.l>=3)v-=hLo?60:8}
+  if(t=="FA"&&ys.l>=4)v+=30;const y1=on(1)&&traits(on(1));if(y1&&(y1.low&&k.low||y1.up&&k.up))v-=1000;return{t,r,v}}).sort((a,b)=>b.v-a.v);
+ const ok=sc.find(x=>x.v>-500&&x.r>=(P.k=="sea"?45:60));
+ if(!ok)return R("RC","筋肉がまだ高強度トレーニングに十分回復していません。");
+ const k=TPL[ok.t];why.push(k.g.filter(g=>g!="arm").map(g=>GRP[g]+" "+rec[g]+"%").join(", ")+" hersteld.");
+ if(k.low&&T.l>=3)why.push("今日は強く投げるので、脚の日が最適です。先に投げて、その後トレーニング。");
+ else if(k.low&&ys.l>=3)why.push("昨日の後なので腕を休めます。");
+ else if(T.l>=2)why.push("先に投げて、その後に筋トレ。");
+ if(k.low&&tm.l>=3)why.push("明日は強く投げるので、指定の重量を守りましょう。");
+ if(tm.l>=3&&hLo&&!k.low)why.push("明日は投球日。ブルペンのデータでは脚の高強度トレーニング後に投球が悪くなるので、今日は脚を重くしません。");
+ if(wHi&&!k.up)why.push("この1週間の投球数は "+Math.round((W.r-1)*100)+"%多めです。上半身と腕を少し休ませます。");
+ if(tm.l>=3&&hUp&&!k.up)why.push("明日は投球日。ブルペンのデータでは上半身に負荷があると投球が悪くなるので、今日は上半身を重くしません。");
+ return R(ok.t,...why)}
+
+const ballFor=(c,want)=>{const l=String(c.profile.mb).split(/[;,\s]+(?=\d)/).map(x=>parseFloat(x.replace(",","."))).filter(x=>x>0);return l.length?l.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a):want};
+function usable(c,id){const k=EX[id];return!!EX[id]&&!(c.lifts[id]&&c.lifts[id].off)&&needs(id).every(n=>c.profile.eq[n])}
+function needs(id){const k=EX[id],l={bar:"bar",plate:"bar",db:"db",cable:id=="pulldown"?"lat":"cable",aq:"aq"}[k.load];return[...(k.need||[]),...(l?[l]:[]),...(k.m=="mb"&&k.load!="aq"?["mb"]:[])]}
+function maxW(c,k){return k.load=="free"?999:k.load=="plate"?60:k.load=="bar"?c.profile.max.bar:k.load=="db"?c.profile.max.db:c.profile.max.cable}
+function stepW(c,k){return k.load=="plate"?2.5:+c.profile.step[k.load]||2.5}
+
+function item(c,st,id,role,ph,o){
+ const k=EX[id],x=st[id],P=PH[ph];let[n,lo,hi,rir]=role=="m"?P.m:role=="s"?P.s:P.a,rest=role=="m"?(ph=="hyp"?150:180):role=="s"?120:75;
+ if(role=="c"){n=ph=="sea"||o.type=="PR"?2:3;lo=12;hi=15;rir=3;rest=45}
+ if(role=="k"){n=ph=="sea"?2:3;lo=8;hi=12;rir=2;rest=45}
+ if(role=="p"){n=o.type=="PR"?2:P.p;rest=75}
+ if(role=="o"){n=k.m=="min"?1:2;rest=15}
+ if(k.light&&role=="a"){lo=Math.max(lo,10);hi=15;rest=60}
+ if(o.easy){n=Math.max(1,Math.round(n*.6));rir=Math.min(4,rir+2)}
+ else if(o.low){if(n>2&&role!="c")n--;rir=Math.min(4,rir+1)}
+ const it={ex:id,role,rir,rest,eff:null,sets:[]};if(o.easy)it.easy=1;
+ const mk=(w,r)=>{for(let i=0;i<n;i++)it.sets.push({tw:w,tr:r,w,r,d:0})};
+ if(k.m=="mb"){mk(k.load=="aq"?+c.profile.aq||0:ballFor(c,id=="slam"&&ph=="hyp"?9:id=="shotput"&&(ph=="pow"||ph=="sea")?1:3),k.reps0);return it}
+ if(k.fix){mk(0,k.fix);return it}
+ if(k.m!="w"){mk(0,x.reps||k.lo+(k.m=="sec"?5:1));return it}
+ if(x.e==null){mk(0,lo);it.est=true;return it}
+ let e=x.e;const rl=REL[id];if(x.est&&rl&&!st[rl[0]].est)e=st[rl[0]].e*rl[1];if(x.last&&!x.est){const g=diff(o.date,x.last);e*=g>60?.85:g>28?.9:g>14?.95:1;if(g>14)it.gap=g}
+ const sp=stepW(c,k),mx=maxW(c,k),mn=k.load=="bar"?20:sp;
+ if(k.reps){mk(lim(Math.floor(e/sp)*sp,mn,mx),x.est?30:40);it.est=x.est;return it}
+ let w=Math.floor(e/f1(lo+rir)/sp+1e-6)*sp;it.est=x.est;
+ if(x.est)w=Math.floor(w*.9/sp)*sp;
+ w=Math.round(w*100)/100;
+ if(w>mx){w=mx;it.cap=1}w=Math.max(w,mn);
+ const reps=Math.floor((e/w-1)*30+1-rir+1e-6);
+ mk(w,lim(reps,w==mn?Math.min(lo,5):lo,it.cap?hi+6:hi));
+ // PR-poging
+ const b=x.best;
+ if(role=="m"&&k.load=="bar"&&k.big&&b&&x.hist.length>=4&&!x.est&&!o.easy&&!o.low&&["str","pow"].includes(ph)&&o.rec[Object.keys(k.g)[0]]>=80&&(!x.tried||diff(o.date,x.tried)>=21)){
+  const aim=Math.min(mx,Math.floor(e*.95/sp)*sp);if(aim>=b.w+sp&&aim>w)it.sets.unshift({tw:aim,tr:1,w:aim,r:1,d:0,top:1})}
+ return it}
+
+const roleOf=(id,first)=>{const k=EX[id];return k.mob?"o":k.m=="mb"&&k.load!="aq"||k.fix?"p":k.g.core>=.5?"k":k.light?"c":k.m=="w"&&k.big&&first?"m":k.m=="w"&&k.big?"s":"a"};
+// Letters per blok: A1 en A2 wissel je af, met kortere rust.
+function label(its){const g=[...new Set(its.map(i=>i.bl))];for(const i of its){if(!i.bl)continue;const m=its.filter(q=>q.bl==i.bl);i.lab="ABCDEFGH"[g.indexOf(i.bl)]+(m.length>1?m.indexOf(i)+1:"");i.r0=i.r0||i.rest;i.rest=m.length>1&&i.role!="m"&&i.role!="o"?Math.min(i.r0,i.role=="s"?75:i.role=="a"?60:45):i.r0}}
+const workT=it=>{const k=EX[it.ex],s=it.sets[0];return it.sets.length*((k.m=="min"?s.tr*60:(k.m=="sec"||k.reps?s.tr:Math.max(20,s.tr*4))*(k.side?2:1))+it.rest)+40};
+const mins=its=>Math.round((its.length?420:0)/60+its.reduce((a,i)=>a+workT(i)+(i.role=="m"?300:0),0)/60);
+
+function build(c,st,d,chk,typ){
+ chk=chk||{};const P=pick(c,d,chk),own=typ&&typ.startsWith("own:")?c.own.list.find(o=>o.id==typ.slice(4))||{n:"自分のワークアウト",ex:[]}:null,type=own?"OW":typ||P.type,ph=P.P.k,dl=deload(c,d,ph),low=chk.sleep==1||chk.mus==1,T=TPL[type],o={date:d,type,easy:dl||ph=="tra",low,rec:P.rec};
+ let its=[];const used=new Set();
+ for(const e of T.l){const[bl,sl,role]=e.split(" ");let l=SLOT[sl].filter(i=>usable(c,i)&&!used.has(i));
+  if(chk.arm==1){l=l.filter(i=>!EX[i].arm);if(sl=="squat"&&l.includes("goblet"))l=["goblet"]}
+  if(chk.arm==2&&role=="p")l=l.filter(i=>!EX[i].arm);
+  if(!l.length)continue;used.add(l[0]);const it=item(c,st,l[0],role,ph,o);it.slot=sl;it.bl=bl;its.push(it)}
+ label(its);
+ if(own){let big=0;for(const id of own.ex){const k=EX[id];if(!k||chk.arm==1&&k.arm)continue;const r=roleOf(id,!big);if(r=="m")big=1;const it=item(c,st,id,r,ph,o);it.slot=Object.keys(SLOT).find(s=>SLOT[s][0]==id);its.push(it)}}
+ const lim_=own?1e9:chk.min||c.profile.min||90,cut=["fore","calf","sp","tri","carry","delt","curl","arot","stab","add","y","side","er","ham","rot","anti","face","thrust","split","land","lunge","jump","bug"];
+ for(const s of cut){if(mins(its)<=lim_)break;its=its.filter(i=>i.slot!=s);label(its)}
+ while(mins(its)>lim_&&its.some(i=>i.sets.length>2)){const i=its.reduce((a,b)=>b.sets.length>a.sets.length?b:a);i.sets.pop()}
+ const why=typ&&typ!=P.type?["自分で選択。おすすめは: "+TPL[P.type].n+"."].concat(own&&P.type=="RC"||own&&P.type=="RE"?[P.why[0]]:[]):[...P.why];
+ if(dl)why.push("軽めの週:3週間しっかりトレーニングしたので、体を回復させます。");
+ if(low)why.push("体調に合わせて調整:セットを少し減らし、余力を多めに。");
+ return{id:d,date:d,type,...(own?{name:own.n}:{}),ph,deload:dl?1:0,status:"plan",chk:{...chk},why,items:its,P}}
+
+function week(c,d,n,startIdx){
+ const cc={...c,sessions:{...c.sessions}},st=replay(c),out=[];
+ for(let i=0;i<n;i++){const x=add(d,i),ex=cc.sessions[x];
+  if(ex&&(trained(ex)||ex.status=="done")){out.push({date:x,type:ex.type,name:sName(ex),done:1});continue}
+  const s=build(cc,st,x,{});out.push({date:x,type:s.type,ph:s.ph,deload:s.deload});
+  if(s.type!="RE")cc.sessions[x]={...s,status:"done",items:s.items.map(i=>({...i,eff:2,sets:i.sets.map(q=>({...q,d:1}))}))}}
+ return out}
+
+const MN=["jan","feb","maa","apr","mei","jun","jul","aug","sep","okt","nov","dec"],ME={mar:2,mrt:2,may:4,oct:9};
+function parseGames(t,today){
+ const out=[],push=(date,time,opp)=>{if(/^\d{4}-\d\d-\d\d$/.test(date)&&iso(dt(date))==date)out.push({date,time:time||"",opp:(opp||"").replace(/\\([,;])/g,"$1").replace(/^[\s,;:|"-]+|[\s,;:|"-]+$/g,"").replace(/[,;|\t]+/g," ").replace(/\s+/g," ").slice(0,80)})};
+ if(/BEGIN:VEVENT/.test(t)){t=t.replace(/\r?\n[ \t]/g,"");for(const v of t.split("BEGIN:VEVENT").slice(1)){const m=v.match(/DTSTART[^:\n]*:(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)\d\d(Z?))?/),s=(v.match(/SUMMARY[^:\n]*:(.*)/)||[])[1];if(!m)continue;
+   if(m[6]){const z=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]));push(iso(z),pad(z.getHours())+":"+pad(z.getMinutes()),s)}else push(m[1]+"-"+m[2]+"-"+m[3],m[4]?m[4]+":"+m[5]:"",s)}return out}
+ for(const L of t.split(/\r?\n/)){let m,y,mo,da;
+  if(m=L.match(/(\d{4})-(\d{1,2})-(\d{1,2})/)){y=+m[1];mo=+m[2];da=+m[3]}
+  else if(m=L.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})\b/)){da=+m[1];mo=+m[2];y=+m[3];if(y<100)y+=2000}
+  else if(m=L.match(/\b(\d{1,2})\s+(jan|feb|maa|mrt|mar|apr|mei|may|jun|jul|aug|sep|okt|oct|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?/i)){da=+m[1];const k=m[2].toLowerCase();mo=(ME[k]!=null?ME[k]:MN.indexOf(k))+1;y=+m[3]||0}
+  else if(m=L.match(/\b(\d{1,2})[-\/](\d{1,2})\b(?!:)/)){da=+m[1];mo=+m[2];y=0}
+  else continue;
+  if(!y){y=+today.slice(0,4);if(y+"-"+pad(mo)+"-"+pad(da)<today)y++}
+  const rest=L.replace(m[0]," "),h=rest.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);
+  push(y+"-"+pad(mo)+"-"+pad(da),h?pad(h[1])+":"+h[2]:"",(h?rest.replace(h[0]," "):rest).replace(/\b(ma|di|wo|do|vr|za|zo|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)\b\.?/gi," ").replace(/\buur\b/i," "))}
+ return out}
