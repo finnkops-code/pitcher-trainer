@@ -208,15 +208,36 @@ begin
   update devices set released = true where user_id = p_player;
 end $$;
 
--- Teamoverzicht voor de coach: plekken met speler en laatste activiteit.
+-- Teamoverzicht voor de coach: plekken met speler, e-mail en laatste activiteit.
+drop function if exists public.team_roster(uuid);
 create or replace function public.team_roster(p_team uuid)
-returns table (seat_id uuid, code text, label text, player_id uuid, player_name text, activated_at timestamptz, last_sync timestamptz)
+returns table (seat_id uuid, code text, label text, player_id uuid, player_name text, email text, activated_at timestamptz, last_sync timestamptz)
 language sql stable security definer set search_path = public as $$
-  select s.id, s.code, s.label, s.player_id, p.name, s.activated_at,
+  select s.id, s.code, s.label, s.player_id, p.name, u.email::text, s.activated_at,
          (select max(updated_at) from docs where user_id = s.player_id)
-  from seats s left join profiles p on p.id = s.player_id
+  from seats s left join profiles p on p.id = s.player_id left join auth.users u on u.id = s.player_id
   where s.team_id = p_team and is_team_coach(p_team)
   order by s.label nulls last, s.code
+$$;
+
+create or replace function public.set_name(p_name text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  insert into profiles (id, name) values (auth.uid(), left(trim(p_name), 60))
+  on conflict (id) do update set name = excluded.name;
+end $$;
+
+-- Alles wat de app over de ingelogde gebruiker moet weten.
+create or replace function public.me() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'id', auth.uid(),
+    'role', coalesce((select role from profiles where id = auth.uid()), 'player'),
+    'name', (select name from profiles where id = auth.uid()),
+    'team', (select json_build_object('id', t.id, 'name', t.name) from seats s join teams t on t.id = s.team_id where s.player_id = auth.uid()),
+    'coach_of', (select coalesce(json_agg(json_build_object('id', t.id, 'name', t.name, 'seats', t.seats) order by t.created_at), '[]'::json)
+                 from team_coaches c join teams t on t.id = c.team_id where c.user_id = auth.uid()))
 $$;
 
 -- ---------- toegangsregels (row level security) ----------
@@ -290,5 +311,5 @@ grant select on public.team_coaches, public.seats, public.devices to authenticat
 grant select, insert, update, delete on public.plans to authenticated;
 grant execute on function public.create_team(text,int), public.claim_seat(text), public.release_seat(uuid),
   public.label_seat(uuid,text), public.bind_device(text), public.device_active(text), public.release_device(uuid),
-  public.team_roster(uuid), public.is_team_coach(uuid), public.is_coach_of(uuid), public.my_team(),
+  public.team_roster(uuid), public.set_name(text), public.me(), public.is_team_coach(uuid), public.is_coach_of(uuid), public.my_team(),
   public.coach_can_read(text), public.coach_can_write(text), public.device_ok() to authenticated;
