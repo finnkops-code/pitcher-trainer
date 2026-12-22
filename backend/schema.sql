@@ -118,6 +118,33 @@ begin
   return c;
 end $$;
 
+-- ---------- rechten voor teamplekken (later gevuld door betalingen) ----------
+create table if not exists public.entitlements (
+  user_id uuid primary key references auth.users on delete cascade,
+  seats int not null default 0 check (seats between 0 and 1000),
+  note text,
+  updated_at timestamptz not null default now()
+);
+alter table public.entitlements enable row level security;
+drop policy if exists ent_read on public.entitlements;
+create policy ent_read on public.entitlements for select to authenticated using (user_id = auth.uid());
+grant select on public.entitlements to authenticated;
+
+-- Zonder betaald abonnement: één proefteam van maximaal 3 pitchers.
+create or replace function public.seat_allowance() returns int
+language sql stable security definer set search_path = public as $$
+  select coalesce((select seats from entitlements where user_id = auth.uid()), 3)
+       - coalesce((select sum(seats) from teams where created_by = auth.uid()), 0)
+$$;
+
+-- Account en alle gegevens verwijderen (eis van Apple en de AVG).
+create or replace function public.delete_account() returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+
 -- ---------- acties (alleen via deze functies) ----------
 create or replace function public.create_team(p_name text, p_seats int) returns uuid
 language plpgsql security definer set search_path = public as $$
@@ -125,7 +152,7 @@ declare t uuid; i int;
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
   if p_seats < 1 or p_seats > 200 then raise exception 'bad_seats'; end if;
-  -- Later: aantal plekken komt uit het betaalde abonnement.
+  if p_seats > seat_allowance() then raise exception 'seat_limit'; end if;
   insert into teams (name, seats, created_by) values (trim(p_name), p_seats, auth.uid()) returning id into t;
   insert into team_coaches values (t, auth.uid());
   insert into profiles (id, role) values (auth.uid(), 'coach') on conflict (id) do update set role = 'coach';
@@ -236,9 +263,11 @@ language sql stable security definer set search_path = public as $$
     'role', coalesce((select role from profiles where id = auth.uid()), 'player'),
     'name', (select name from profiles where id = auth.uid()),
     'team', (select json_build_object('id', t.id, 'name', t.name) from seats s join teams t on t.id = s.team_id where s.player_id = auth.uid()),
+    'allowance', seat_allowance(),
     'coach_of', (select coalesce(json_agg(json_build_object('id', t.id, 'name', t.name, 'seats', t.seats) order by t.created_at), '[]'::json)
                  from team_coaches c join teams t on t.id = c.team_id where c.user_id = auth.uid()))
 $$;
+
 
 -- ---------- toegangsregels (row level security) ----------
 alter table public.profiles enable row level security;
@@ -311,5 +340,5 @@ grant select on public.team_coaches, public.seats, public.devices to authenticat
 grant select, insert, update, delete on public.plans to authenticated;
 grant execute on function public.create_team(text,int), public.claim_seat(text), public.release_seat(uuid),
   public.label_seat(uuid,text), public.bind_device(text), public.device_active(text), public.release_device(uuid),
-  public.team_roster(uuid), public.set_name(text), public.me(), public.is_team_coach(uuid), public.is_coach_of(uuid), public.my_team(),
+  public.team_roster(uuid), public.set_name(text), public.me(), public.seat_allowance(), public.delete_account(), public.is_team_coach(uuid), public.is_coach_of(uuid), public.my_team(),
   public.coach_can_read(text), public.coach_can_write(text), public.device_ok() to authenticated;

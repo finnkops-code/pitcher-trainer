@@ -8,7 +8,7 @@ const ago=t=>{if(!t)return"まだなし";const m=(Date.now()-new Date(t))/6e4;re
 const mergeD=(d,v)=>{const o={...d};for(const k in v)o[k]=v[k]&&typeof v[k]=="object"&&!Array.isArray(v[k])&&d&&d[k]&&typeof d[k]=="object"&&!Array.isArray(d[k])?mergeD(d[k],v[k]):v[k];return o};
 let ME=null,team=null,R=[],data={},plans=[],view="team",sel=null,busy=0,draft=null;
 const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)};
-const errT=e=>({invalid_credentials:"メールアドレスかパスワードが違います。",email_not_confirmed:"届いたメールでメールアドレスを確認してください。",offline:"接続がありません。",user_already_exists:"このメールアドレスのアカウントはすでにあります。",weak_password:"8文字以上のパスワードにしてください。",over_email_send_rate_limit:"メール送信が多すぎます。1時間後に再度お試しください。",not_allowed:"このチームではその操作はできません。"})[e&&e.code]||"うまくいきませんでした。もう一度お試しください。";
+const errT=e=>({invalid_credentials:"メールアドレスかパスワードが違います。",email_not_confirmed:"届いたメールでメールアドレスを確認してください。",offline:"接続がありません。",user_already_exists:"このメールアドレスのアカウントはすでにあります。",weak_password:"8文字以上のパスワードにしてください。",over_email_send_rate_limit:"メール送信が多すぎます。1時間後に再度お試しください。",not_allowed:"このチームではその操作はできません。",seat_limit:"その枠数はまだ使えません。サブスクリプションなしでは最大3人の試用チームを作成できます。"})[e&&e.code]||"うまくいきませんでした。もう一度お試しください。";
 const players=()=>R.filter(r=>r.player_id),pname=r=>r.player_name||r.label||r.email||"選手";
 
 // Gegevens van een speler omzetten naar hetzelfde formaat als in de app, zodat de analyses van de app werken.
@@ -29,9 +29,9 @@ async function load(){busy=1;draw();
 
 function vAuth(){return`<main><div class="auth"><h1>Pitcher trainer コーチ版</h1><p class="mut">投手の投球セッション、ワークアウト、腕の負荷を確認。チームのワークアウトを作成し、各投手に専用のキーを渡せます。</p>
  <label>メールアドレス<input id="ae" type="email" autocomplete="username"></label><label>パスワード<input id="ap" type="password" autocomplete="current-password"></label>
- <p class="row"><button class="go" data-a="in">ログイン</button><button class="b" data-a="up">アカウント作成</button></p><p><button class="lnk" data-a="rs">パスワードを忘れた</button></p></div></main>`}
-function vNew(){return`<main><h1>チームを作成</h1><p class="mut">必要な投手枠の数を選んでください。各枠に、1人の投手がアプリで入力する固有のキーが付きます。投手ごとの支払いは後日対応。今は無料で試せます。</p>
- <div class="card"><label>チーム名<input id="tn" maxlength="80"></label><label>投手数<input id="ts" type="number" min="1" max="200" value="10"></label><p><button class="go" data-a="mk">チームを作成</button></p></div></main>`}
+ <p class="row"><button class="go" data-a="in">ログイン</button><button class="b" data-a="up">アカウント作成</button></p><p><button class="lnk" data-a="rs">パスワードを忘れた</button></p><p class="mut" style="margin-top:30px"><a href="privacy.html">プライバシーポリシー</a> · <a href="voorwaarden.html">利用規約</a></p></div></main>`}
+function vNew(){return`<main><h1>チームを作成</h1><p class="mut">必要な投手枠の数を選んでください。各枠に、1人の投手がアプリで入力する固有のキーが付きます。投手ごとの支払いは後日対応。</p><p>作成できる枠: ${Math.max(0,ME.allowance??3)} ${ (ME.allowance??3)==1?"plek":"plekken"} aanmaken.</p>
+ <div class="card"><label>チーム名<input id="tn" maxlength="80"></label><label>投手数<input id="ts" type="number" min="1" max="200" value="${Math.max(1,Math.min(10,ME.allowance??3))}"></label><p><button class="go" data-a="mk">チームを作成</button></p></div>${foot()}</main>`}
 
 function vTeam(){const P=players();if(!P.length)return`<h1>${esc(team.name)}</h1><div class="card"><p>まだ投手が連携していません。各投手にキーを渡してください: <button class="lnk" data-a="go" data-v="keys">選手とキー</button>。アプリの設定、アカウントとチームで入力します。</p></div>`;
  return`<h1>${esc(team.name)}</h1><p class="mut">過去30日。腕の負荷は7日間の投球数と、その前4週間の平均との比較です。</p><div class="tw"><table><tr><th>投手</th><th class="n">投球数 7日間</th><th>腕の負荷</th><th class="n">最高球速 (mph)</th><th class="n">精度</th><th class="n">ストライク%</th><th class="n">ワークアウト 7日</th><th>最近のワークアウト</th><th>最終アクティブ</th></tr>
@@ -42,9 +42,10 @@ function vPlayer(){const r=R.find(x=>x.player_id==sel),c=data[sel];if(!r||!c)ret
  const B=s.B.slice().sort((a,b)=>b.t-a.t).slice(0,30),S=s.S.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
  return`<p><button class="lnk" data-a="go" data-v="team">← チームに戻る</button></p><h1>${esc(pname(r))}</h1>
  <div class="kpis"><div class="kpi"><b>${w.a}</b><span>球(7日間)${w.wk?"、平均 "+w.wk+" 週あたり":""}</span></div><div class="kpi"><b>${nm(s.top)}</b><span>最高球速 (mph)、30日</span></div><div class="kpi"><b>${nm(s.acc)}</b><span>精度、30日</span></div><div class="kpi"><b>${s.sp==null?"–":Math.round(s.sp)+"%"}</b><span>ストライク率、30日</span></div></div>
- ${w.hi?`<div class="card"><span class="tag bad">腕の負荷</span> この投手は ${Math.round((w.r-1)*100)}% 普段より多く投げています。急な増加は腕と肘のトラブルのリスクを高めます。短いセッションか低い強度を計画してください。</div>`:""}
+ ${w.hi?`<div class="card"><span class="tag bad">腕の負荷</span> この投手は ${Math.round((w.r-1)*100)}% 普段より多く投げています。投球量の急な増加は腕と肘の既知のリスクです。短いセッションか低い強度を計画してください。</div>`:""}
  <h2>投球セッション</h2>${B.length?`<div class="tw"><table><tr><th>日付</th><th>種類</th><th class="n">投球数</th><th class="n">強度</th><th class="n">平均球速</th><th class="n">最高球速</th><th class="n">精度</th><th class="n">ストライク%</th><th>フォーカス</th></tr>${B.map(x=>`<tr><td>${fdt(x.date)}</td><td>${esc(TK[x.kind]||x.kind)}</td><td class="n">${x.n}</td><td class="n">${x.int?x.int+"%":"–"}</td><td class="n">${nm(x.va)}</td><td class="n">${nm(x.vm)}</td><td class="n">${nm(x.acc)}</td><td class="n">${x.sp==null?"–":Math.round(x.sp)+"%"}</td><td>${esc(x.foc||"")}</td></tr>`).join("")}</table></div>`:`<p class="mut">まだ投球セッションがありません。</p>`}
  <h2>ワークアウト</h2>${S.length?`<div class="tw"><table><tr><th>日付</th><th>ワークアウト</th><th>実施内容</th></tr>${S.map(x=>`<tr><td>${fdt(x.date)}</td><td>${esc(sName(x))}${x.plan?` <span class="tag n">コーチ作成</span>`:""}</td><td class="w">${x.items.filter(i=>doneSets(i).length&&EX[i.ex]).map(i=>{const D=doneSets(i);return esc(EX[i.ex].n)+" "+D.length+"×"+D.map(q=>q.r).join("/")+(D.some(q=>q.w)?" @ "+nm(Math.max(...D.map(q=>+q.w||0)))+" kg":"")}).join("; ")}</td></tr>`).join("")}</table></div>`:`<p class="mut">ワークアウトはまだありません。</p>`}
+ <h2>試合</h2>${(()=>{const G=gLogs(c).sort((a,b)=>a.date<b.date?1:-1).slice(0,15);return G.length?`<div class="tw"><table><tr><th>日付</th><th>対戦相手</th><th class="n">投球回</th><th class="n">投球数</th><th class="n">K</th><th class="n">BB</th><th class="n">H</th><th class="n">ストライク%</th><th class="n">最高球速</th><th class="n">疲労度</th></tr>${G.map(g=>{const l=g.log;return`<tr><td>${fdt(g.date)}</td><td>${esc(g.opp||"")}</td><td class="n">${outsTxt(l.o)}</td><td class="n">${l.p}</td><td class="n">${l.k}</td><td class="n">${l.bb}</td><td class="n">${l.h}</td><td class="n">${l.s?Math.round(l.s/l.p*100)+"%":"–"}</td><td class="n">${nm(l.v)}</td><td class="n">${l.f||"–"}</td></tr>`}).join("")}</table></div>`:`<p class="mut">まだ試合の記録はありません。</p>`})()}
  <h2>自己ベスト</h2>${prs.length?`<div class="tw"><table><tr><th>種目</th><th class="n">重量</th><th class="n">回数</th><th>日付</th></tr>${prs.map(id=>`<tr><td>${esc(EX[id].n)}</td><td class="n">${nm(st[id].best.w)} kg</td><td class="n">${st[id].best.r}</td><td>${fdt(st[id].best.date)}</td></tr>`).join("")}</table></div>`:`<p class="mut">自己ベストはまだありません。</p>`}
  <p class="mut" style="margin-top:24px">チェックイン、睡眠、不調はコーチと共有されません。</p>`}
 
@@ -68,13 +69,15 @@ function draw(){const a=$("#app");if(!Cloud.user()){a.innerHTML=vAuth();return}i
  if(!team){a.innerHTML=`<header><b>Pitcher trainer</b><span class="sp"></span><button data-a="out">ログアウト</button></header>`+vNew();return}
  a.innerHTML=`<header><b>Pitcher trainer</b><span>${esc(team.name)}</span><span class="sp"></span><span>${esc(Cloud.user().email)}</span><button data-a="out">ログアウト</button></header>
  <nav>${[["team","概要"],["keys","選手とキー"],["plan","予定"]].map(([k,n])=>`<button data-a="go" data-v="${k}" aria-pressed="${view==k||view=="player"&&k=="team"}">${n}</button>`).join("")}<span style="flex:1"></span><button data-a="reload">更新</button></nav>
- <main>${busy?`<p class="mut">更新中…</p>`:""}${view=="keys"?vKeys():view=="plan"?vPlan():view=="player"?vPlayer():vTeam()}</main>`}
+ <main>${busy?`<p class="mut">更新中…</p>`:""}${view=="keys"?vKeys():view=="plan"?vPlan():view=="player"?vPlayer():vTeam()}${foot()}</main>`}
+const foot=()=>`<p class="mut" style="margin-top:40px;border-top:1px solid var(--line);padding-top:14px"><a href="privacy.html">プライバシーポリシー</a> · <a href="voorwaarden.html">利用規約</a> · <button class="lnk" data-a="del" style="color:var(--bad)">アカウントを削除</button></p>`;
 
 const keepDraft=()=>{if(!draft||view!="plan")return;const g=id=>{const e=$(id);return e?e.value:undefined};draft.day=g("#pd")||draft.day;draft.who=g("#pw")??draft.who;draft.title=g("#ptt")??draft.title;draft.note=g("#pn")??draft.note;if($("#pl"))draft.l=+g("#pl")};
 const A={
  async in(){try{await Cloud.signIn($("#ae").value.trim(),$("#ap").value);load()}catch(e){toast(errT(e))}},
  async up(){const e=$("#ae").value.trim(),p=$("#ap").value;if(p.length<8){toast("8文字以上のパスワードにしてください。");return}try{const r=await Cloud.signUp(e,p);r=="in"?load():toast("メールを確認してアカウントを有効にし、ここでログインしてください。")}catch(x){toast(errT(x))}},
  async rs(){const e=$("#ae").value.trim();if(!e){toast("先にメールアドレスを入力してください。");return}try{await Cloud.reset(e);toast("パスワード再設定のメールを送りました。")}catch(x){toast(errT(x))}},
+ async del(b){if(b.dataset.sure!="1"){b.dataset.sure="1";b.textContent="アカウント、チーム、キー、予定が完全に削除されます。もう一度タップして確定してください。";return}try{await Cloud.rpc("delete_account");await Cloud.signOut();ME=team=null;R=[];draw();toast("アカウントを削除しました。")}catch(e){toast(errT(e))}},
  async out(){await Cloud.signOut();ME=team=null;R=[];draw()},
  async mk(){const n=$("#tn").value.trim(),s=Math.round(+$("#ts").value);if(!n){toast("チーム名を入力してください。");return}if(!(s>=1&&s<=200)){toast("投手数は1〜200で選んでください。");return}try{await Cloud.rpc("create_team",{p_name:n,p_seats:s});view="keys";await load();toast("チームを作成しました。")}catch(e){toast(errT(e))}},
  go(b){keepDraft();view=b.dataset.v;sel=null;draw();scrollTo(0,0)},

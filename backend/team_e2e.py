@@ -64,6 +64,20 @@ try:
   check('bullpen van coach staat bij Finn',n=="1",n)
   p1.click('nav [data-v=set]');p1.click('[data-a=csync]');p1.wait_for_timeout(2000);np=p1.evaluate("Object.values(JSON.parse(localStorage.getItem('pt:cache')).C.pens).filter(x=>x.by=='coach'&&x.pitches.length==3).length")
   check('Finn ontvangt bullpen van coach op telefoon',np==1,np)
+  # coach logt workout voor Finn op tablet
+  tb.evaluate("document.querySelector('#dlg').open&&document.querySelector('#dlg').close()");tb.click('nav [data-v=train]');tb.wait_for_timeout(400);tb.click('[data-a=cwp]:has-text("Finn Kops")');tb.wait_for_timeout(1500)
+  t=tb.locator('#app').inner_text();check('coach ziet workout van vandaag voor Finn',"Onderlichaam van coach" in t,t[:500])
+  tb.click('[data-a=cwplan]');tb.wait_for_timeout(300);tb.locator('[data-a=cwd]').first.click();tb.locator('[data-a=cwd]').nth(1).click();tb.click('[data-a=cwsave]');tb.wait_for_timeout(1500)
+  n=subprocess.run("psql -h /tmp -p 5499 -U postgres -d postgres -tAc \"select count(*) from docs d join auth.users u on u.id=d.user_id where u.email='finn@twins.nl' and d.key like 's/%' and d.data->>'coach'='1'\"",shell=True,capture_output=True,text=True).stdout.strip()
+  check('workout van coach staat bij Finn',n=="1",n)
+  n=subprocess.run("psql -h /tmp -p 5499 -U postgres -d postgres -tAc \"select count(*) from docs where key='logs'\"",shell=True,capture_output=True,text=True).stdout.strip()
+  check('zonder toestemming geen gezondheidsdata online',n=="0",n)
+  p1.click('nav [data-v=set]');p1.click('[data-a=hcons][data-v="1"]');p1.wait_for_timeout(2500)
+  n=subprocess.run("psql -h /tmp -p 5499 -U postgres -d postgres -tAc \"select count(*) from docs where key='logs' and not deleted\"",shell=True,capture_output=True,text=True).stdout.strip()
+  check('met toestemming wel',n=="1",n)
+  # Jan verwijdert zijn account
+  p2.click('[data-a=inst]') if p2.locator('[data-a=inst]').count() else None
+  p2.evaluate("1")
   # ---- nieuw toestel neemt over
   p1b=ctx();p1b.goto('http://localhost:8135/');p1b.wait_for_timeout(600);p1b.click('[data-a=inst]');p1b.click('[data-a=cacc]');p1b.fill('#ce','finn@twins.nl');p1b.fill('#cpw','geheim123');p1b.click('[data-a=cin]');p1b.wait_for_timeout(2500)
   sess=p1b.evaluate("Object.keys(JSON.parse(localStorage.getItem('pt:cache')).C.pens).length");check('nieuwe telefoon haalt alle data op ('+str(sess)+' bullpens)',sess>=10,sess)
@@ -72,6 +86,9 @@ try:
   # ---- vrijgeven plek
   co.click('nav [data-v=keys]');co.wait_for_timeout(300);co.locator('[data-a=free]').first.click();co.locator('[data-a=free]').first.click();co.wait_for_timeout(1200)
   co.click('nav [data-v=team]');co.wait_for_timeout(300);check('na vrijmaken ziet coach Finn niet meer',"Finn Kops" not in co.locator('main').inner_text())
+  p2.goto('http://localhost:8135/coach.html');p2.wait_for_timeout(1500);p2.click('[data-a=del]');p2.click('[data-a=del]');p2.wait_for_timeout(1200)
+  n=subprocess.run("psql -h /tmp -p 5499 -U postgres -d postgres -tAc \"select count(*) from auth.users where email='jan@twins.nl'\"",shell=True,capture_output=True,text=True).stdout.strip()
+  check('account verwijderd',n=="0",n)
   check('geen JS-fouten',not errs,errs)
   b.close()
 finally:

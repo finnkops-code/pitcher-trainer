@@ -1,0 +1,20 @@
+{
+  "name": "pitcher-trainer-ios",
+  "private": true,
+  "version": "0.1.0",
+  "description": "iOS-schil rond Pitcher trainer (Capacitor). Bouwen op een Mac met Xcode.",
+  "scripts": {
+    "sync": "node sync.mjs && npx cap sync ios",
+    "open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "latest",
+    "@capacitor/ios": "latest",
+    "@capacitor/push-notifications": "latest",
+    "@capacitor/local-notifications": "latest",
+    "@capacitor/haptics": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}

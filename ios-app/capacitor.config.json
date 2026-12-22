@@ -1,0 +1,6 @@
+{
+  "appId": "com.example.pitchertrainer",
+  "appName": "Pitcher trainer",
+  "webDir": "www",
+  "ios": { "contentInset": "automatic", "limitsNavigationsToAppBoundDomains": false }
+}

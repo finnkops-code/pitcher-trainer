@@ -17,6 +17,7 @@ def check(name,res,expect_err=None,expect=None):
 C='11111111-1111-1111-1111-111111111111';P1='22222222-2222-2222-2222-222222222222';P2='33333333-3333-3333-3333-333333333333';X='44444444-4444-4444-4444-444444444444';C2='55555555-5555-5555-5555-555555555555'
 q("delete from auth.users; insert into auth.users values ('%s'),('%s'),('%s'),('%s'),('%s')"%(C,P1,P2,X,C2))
 D1='devP1-aaaaaaaaaaaaaaaa';D1b='devP1-bbbbbbbbbbbbbbbb';D2='devP2-cccccccccccccccc'
+check('zonder rechten geen 10 plekken',q("select create_team('Te groot',10)",C),expect_err='seat_limit')
 team,_=q("select create_team('Oosterhout Twins',3)",C); check('coach maakt team met 3 plekken',(team,''))
 codes,_=q("select string_agg(code,',' order by code) from seats",None);codes=codes.split(',')
 check('3 sleutels aangemaakt',(str(len(codes)),''),expect='3')
@@ -65,5 +66,10 @@ newc,_=q("select release_seat('%s')"%seat,C);check('coach maakt plek vrij',(newc
 check('coach ziet speler 1 niet meer',q("select count(*) from docs where user_id='%s'"%P1,C),expect='0')
 check('speler 1 houdt eigen data',q("select count(*) from docs where user_id='%s'"%P1,P1),expect='4')
 check('oude sleutel werkt niet meer',q("select claim_seat('%s')"%codes[0],X),expect_err='unknown_key')
+check('tweede team boven proeflimiet geweigerd',q("select create_team('Nog een',1)",C),expect_err='seat_limit')
+q("insert into entitlements(user_id,seats) values('%s',13)"%C)
+check('met rechten mag er meer',q("select create_team('Jeugd',10) is not null",C),expect='t')
+check('speler verwijdert account',q("select delete_account()",P2),expect='')
+check('alle data van speler weg',q("select (select count(*) from auth.users where id='%s')+(select count(*) from docs where user_id='%s')+(select count(*) from seats where player_id='%s')"%(P2,P2,P2)),expect='0')
 check('anon mag niets',q("set role anon; select count(*) from docs"),expect_err='permission denied')
 print(f'\n{ok} goed, {bad} fout');sys.exit(bad)

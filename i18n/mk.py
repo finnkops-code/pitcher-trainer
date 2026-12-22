@@ -25,7 +25,7 @@ for L in ('es','ja'):
     d.update(extra[L])
     for row in json.load(open('new-strings-2.json')):d[row[0]]=row[1+('en','es','ja').index(L)]
     if L=="es":d["Foul"]="Foul"
-    json.dump({"t":d,"ts":TS[L],"skip":en['skip']+["Español","日本語"]},open(f'nl-{L}.json','w'),ensure_ascii=False,indent=0)
+    json.dump({"t":d,"ts":TS[L],"skip":sorted(set(en['skip']+["Español","日本語"]))},open(f'nl-{L}.json','w'),ensure_ascii=False,indent=0)
     out={}
     for f,lst in P.items():
         o=[]
