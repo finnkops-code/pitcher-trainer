@@ -15,7 +15,7 @@ const APP=!!window.PWA,IDB={open:()=>new Promise((a,b)=>{const r=indexedDB.open(
 let iq=Promise.resolve();
 function persist(){const v={C,dirty:APP?{}:dirty,t:Date.now()};LS.s("cache",v);
  if(APP){const c=clone(v);iq=iq.then(()=>IDB.set(c)).then(()=>{if(/mislukt/.test($("#sync").textContent))say("")},()=>{const l=LS.g("cache");say(l&&l.t==c.t?"":"Opslaan op je telefoon is mislukt. Maak bij Instellingen nu een back-up en controleer je vrije ruimte.")})}}
-function save(k){gMark(k);dirty[k]=(dirty[k]||0)+1;persist();clearTimeout(fl);fl=setTimeout(flush,500)}
+function save(k){gMark(k);cMark(k);dirty[k]=(dirty[k]||0)+1;persist();clearTimeout(fl);fl=setTimeout(flush,500)}
 const saveS=s=>{C.sessions[s.id]=s;save("s/"+s.id)};
 const ref=k=>k.startsWith("t/")?db.collection("data/users/"+uid+"/lists/pens").doc(k.slice(2)):k.startsWith("s/")?db.collection("data/users/"+uid+"/lists/sessions").doc(k.slice(2)):db.doc("data/users/"+uid+"/"+k);
 async function flush(){if(busy||mode!="live")return;busy=true;
@@ -29,7 +29,7 @@ async function start(){
  let cached=LS.g("cache");
  if(APP){try{const i=await IDB.get();if(i&&(!cached||(i.t||0)>=(cached.t||0)))cached=i}catch{}mode="local";navigator.storage?.persist?.().catch(()=>{})}
  if(cached&&cached.C){C={...clone(DEF),...cached.C};for(const k of DOCS)C[k]=merge(DEF[k],C[k]||{});reg(C);dirty=cached.dirty||{};if(!APP)mode="cache";render()}
- if(APP){render();bpAuto();hPull();return}
+ if(APP){render();bpAuto();hPull();cBoot();return}
  const late=setTimeout(()=>{if(mode=="wait")$("#app").innerHTML=`<p id="load">Je gegevens zijn nog niet bereikbaar. Controleer je verbinding, de app probeert het vanzelf opnieuw.<br><br><button data-a="local">Alleen op dit apparaat gebruiken</button></p>`;else if(mode=="cache")say("Geen verbinding. Je werkt met de laatst opgeslagen gegevens, je invoer wordt later verstuurd.")},10000);
  try{const u=await window.claude?.use("user");db=await window.claude?.use("db");uid=u&&await u.id()}catch{db=null}
  if(!db||!uid){clearTimeout(late);if(mode!="local"){mode="local";render();say("Online opslaan lukt hier niet. Je gegevens staan alleen op dit apparaat. Open de app via je Claude-account.")}return}
@@ -59,7 +59,7 @@ const seg=(lab,k,l)=>`<div class="seg"><span>${lab}</span><div>${l.map(([v,t])=>
 let skipI=false;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),alone=()=>navigator.standalone===true||matchMedia("(display-mode:standalone)").matches;
 function vInstall(){return`<div class="hero"><h1>Zet de app op je beginscherm</h1><p class="why">Daarna opent hij als gewone app en werkt hij ook zonder internet. Doe dit eerst: de app op je beginscherm heeft zijn eigen opslag.</p><div id="hfig" data-x="shotput"></div></div>
  <ol style="font-size:18px;padding-left:24px;line-height:1.7">${ios?"<li>Open deze pagina in Safari.</li><li>Tik op Deel, het vierkantje met de pijl omhoog. Zie je dat niet, tik dan eerst op de drie puntjes.</li><li>Kies Zet op beginscherm. Laat Open als webapp aan staan.</li><li>Open Pitcher trainer vanaf je beginscherm.</li>":"<li>Open deze pagina op je iPhone in Safari.</li><li>Tik op Deel en kies Zet op beginscherm.</li><li>Open Pitcher trainer vanaf je beginscherm.</li>"}</ol><button class="lnk" data-a="inst">Toch in de browser gebruiken</button>`}
-function vSetup(){if(APP&&!skipI&&!alone())return vInstall();const L=["squat","deadlift","bench","dbbench","rdl","pulldown"];return`<div class="hero"><h1>Eerst even kennismaken</h1><p class="why">Met je gewicht en je beste lifts kloppen de kilo's vanaf de eerste training. Weet je een PR niet, laat hem dan leeg. De app begint dan voorzichtig en stelt bij.</p><div id="hfig" data-x="shotput"></div></div>
+function vSetup(){if(APP&&!skipI&&!alone())return vInstall();const L=["squat","deadlift","bench","dbbench","rdl","pulldown"];return`<div class="hero"><p style="margin:0 0 6px"><button class="lnk" data-a="cacc" style="color:inherit;text-decoration:underline">Coach of al een account? Inloggen</button></p><h1>Eerst even kennismaken</h1><p class="why">Met je gewicht en je beste lifts kloppen de kilo's vanaf de eerste training. Weet je een PR niet, laat hem dan leeg. De app begint dan voorzichtig en stelt bij.</p><div id="hfig" data-x="shotput"></div></div>
 <h2>Over jou</h2><div class="g2"><label>Lichaamsgewicht (kg)<input id="s-bw" inputmode="decimal" value="${C.profile.bw||""}"></label><label>Tijd per training (min)<input id="s-min" inputmode="numeric" value="${C.profile.min}"></label><label>Fastball nu (mph)<input id="s-velo" inputmode="decimal" value="${C.profile.velo}"></label><label>Doel (mph)<input id="s-goal" inputmode="decimal" value="${C.profile.goal}"></label></div>
 <h2>Je beste lifts</h2><p class="mut">Gewicht en hoe vaak je dat deed. Bij dumbbells per hand.</p>${L.map(i=>`<div class="row" style="margin:10px 0"><span>${EX[i].n}</span><label class="fix" style="width:92px">Kg<input id="s-w-${i}" inputmode="decimal"></label><label class="fix" style="width:92px">Reps<input id="s-r-${i}" inputmode="numeric" placeholder="1"></label></div>`).join("")}
 <h2>Wanneer gooi je?</h2>${weekSel()}
@@ -73,13 +73,14 @@ function vDay(){
  if(!C.profile.setup)return vSetup();
  const d=today(),s=C.sessions[d];if(s&&s.status=="active"&&open==null&&shut!=d)open=d;if(open)return vSession(C.sessions[open]);
  const st=replay(C);if(s)return vDone(s,st);
+ if(typ==null&&cAuto){const p=cPlan(d);if(p)typ="coach:"+p.id}
  const b=build(C,st,d,chk,typ),T={n:sName(b)},P=PH[b.ph],main=(b.items.find(i=>i.role=="m")||b.items.find(i=>i.role=="p")||(b.type=="OW"&&b.items[0])||{ex:"bike"}).ex,g=b.P.T;
  return`<div class="hero"><p class="meta"><span>${fdl(d)}</span><span>${P.n}${b.deload?", lichtere week":""}</span></p><h1>${T.n}</h1><p class="why"><b>${b.type!="OW"&&TPL[b.type].sub?TPL[b.type].sub+". ":""}</b>${b.why.map(esc).join(" ")}</p><div id="hfig" data-x="${main}"></div><div class="foot"><p class="meta">${b.items.length?`<span>Ongeveer ${mins(b.items)} minuten</span><span>${b.items.length} oefeningen</span>`:"<span>Slaap, eet goed en laat je lichaam het werk doen</span>"}${g.l?`<span>Gooien: ${(g.game?"wedstrijd":THR[g.l].toLowerCase())}</span>`:""}</p>${b.items.length?`<button class="go" data-a="begin">Start training</button>`:`<button class="go" data-a="type" data-v="RC">Toch licht bewegen</button>`}</div></div>
  ${Object.keys(chk).length?`<p class="mut" style="margin-top:14px">Aangepast aan je check-in bij Vandaag.</p>`:""}
  ${chk.arm==1?`<div class="note"><b>Pijn aan je arm is geen spierpijn.</b> Alles wat je arm belast is uit deze training gehaald. Gooi vandaag niet, en laat een (sport)fysiotherapeut of arts kijken als het blijft, terugkomt of je krachtverlies of tintelingen merkt.</div>`:""}
  ${b.items.length?`<h2>Je training</h2>${b.type!="RE"&&!(C.profile.eq.bar||C.profile.eq.db)?`<div class="note"><b>Barbell en dumbbells staan uit.</b> Daardoor blijft er weinig over. Zet aan wat je hebt bij <button class="lnk" data-a="tab" data-v="set">Instellingen</button></div>`:""}${b.items.some(i=>/2/.test(i.lab||""))?`<p class="mut">Zelfde letter is een superset: wissel B1 en B2 af, met korte rust ertussen.</p>`:""}${b.items.map((i,n)=>`<button class="li${i.role=="m"?" main":""}" data-a="info" data-x="${i.ex}">${figure(i.ex,1)}<span><b>${i.lab?i.lab+". ":""}${EX[i.ex].n}</b><small>${{p:"Explosief",m:"Hoofdlift",s:"Zware assistentie",a:"Spiermassa",c:"Armcare",k:"Romp",o:"Mobiliteit"}[i.role]}${i.sets[0].top?", met PR-poging":i.est&&EX[i.ex].m=="w"?", startgewicht geschat":""}</small></span><span class="rx num">${rx(i)}</span></button>`).join("")}`:""}
  <h2>Liever iets anders?</h2><div class="chips">${Object.keys(TPL).filter(t=>t!="RE"&&t!="OW"&&t!=b.type).map(t=>`<button class="chip" data-a="type" data-v="${t}">${TPL[t].n}</button>`).join("")}${typ?`<button class="chip" data-a="type" data-v="">Terug naar advies</button>`:""}</div>
- <h3 style="margin:22px 0 8px">Je eigen workouts</h3>${C.own.list.map(o=>`<div class="row" style="margin:6px 0"><button data-a="type" data-v="own:${esc(o.id)}" aria-pressed="${typ=="own:"+o.id}" class="chip" style="text-align:left">${clean(o.n)}</button><button class="fix" data-a="own" data-id="${esc(o.id)}">Wijzig</button></div>`).join("")}<p><button data-a="own" data-id="">Workout samenstellen</button></p>${actsH(d)}`}
+ ${cPlan(today())?`<h3 style="margin:22px 0 8px">Van je coach</h3><button data-a="type" data-v="coach:${esc(cPlan(today()).id)}" aria-pressed="${typ=="coach:"+cPlan(today()).id}" class="chip" style="text-align:left">${esc(clean(cPlan(today()).title||"Workout van je coach"))}</button>`:""}<h3 style="margin:22px 0 8px">Je eigen workouts</h3>${C.own.list.map(o=>`<div class="row" style="margin:6px 0"><button data-a="type" data-v="own:${esc(o.id)}" aria-pressed="${typ=="own:"+o.id}" class="chip" style="text-align:left">${clean(o.n)}</button><button class="fix" data-a="own" data-id="${esc(o.id)}">Wijzig</button></div>`).join("")}<p><button data-a="own" data-id="">Workout samenstellen</button></p>${actsH(d)}`}
 const prsOn=(s,st)=>s.items.flatMap(i=>(st[i.ex].prs||[]).filter(p=>p.date==s.date).slice(-1).map(p=>({id:i.ex,...p})));
 function vDone(s,st){const n=s.items.reduce((a,i)=>a+doneSets(i).length,0),kg=s.items.reduce((a,i)=>a+(EX[i.ex].m=="w"&&!EX[i.ex].reps?doneSets(i).reduce((q,x)=>q+x.w*x.r*(EX[i.ex].hand?2:1)*(EX[i.ex].side?2:1),0):0),0),p=prsOn(s,st),m=build(C,st,add(s.date,1),{}),main=(s.items.find(i=>i.role=="m")||s.items[0]||{ex:"cmj"}).ex;
  return`<div class="hero"><p class="meta"><span>${fdl(s.date)}</span><span>${s.status=="done"?"Opgeslagen":"Nog bezig"}</span></p><h1>${sName(s)}${s.status=="done"?" zit erop":""}</h1><p class="why">${n} ${n==1?"set":"sets"}${kg?`, samen ${Math.round(kg).toLocaleString("nl-NL")} kilo verplaatst`:""}.</p><div id="hfig" data-x="${main}"></div><div class="foot"><p>Morgen: <b>${TPL[m.type].n}</b>. ${esc(m.why[0]||"")}</p><button class="go" data-a="edit" data-d="${s.date}">${s.status=="done"?"Training aanpassen":"Ga verder"}</button></div></div>
@@ -137,7 +138,7 @@ function vSet(){const p=C.profile,f=(id,l,v,path,m)=>`<label>${l}<input id="${id
  return`<h1 style="padding-top:18px">Instellingen</h1><h2>Jij</h2><div class="g2">${f("i1","Lichaamsgewicht (kg)",p.bw,"bw")}${f("i2","Tijd per training (min)",p.min,"min")}${f("i3","Startsnelheid (mph)",p.velo,"velo")}${f("i4","Doel (mph)",p.goal,"goal")}</div>
  <h2>Trainingsfase</h2><label>Fase<select id="i5" data-c="phase"><option value="auto">Automatisch, op basis van mijn wedstrijden</option>${Object.keys(PH).map(k=>`<option value="${k}"${p.phase==k?" selected":""}>${PH[k].n}</option>`).join("")}</select></label>
  <h2>Materiaal</h2>${eqSel()}
- ${langSet()}${photoSet()}${gSet()}${hSet()}${bpSet()}${backup()}
+ ${cloudSet()}${langSet()}${photoSet()}${gSet()}${hSet()}${bpSet()}${backup()}
  <h2>Waar je programma op is gebaseerd</h2><p>In de off-season train je vier keer per week zwaar: twee keer onderlichaam, twee keer bovenlichaam. Dat is ook wat de meeste krachttrainers van MLB-teams in onderzoek aangaven. In het seizoen gaat het terug naar twee keer full body, met de zwaarste training na je start.</p>
  <p>Elke training heeft dezelfde opbouw: explosief werk terwijl je fris bent, één zware hoofdlift, zware assistentie in supersets, dan spiermassa, romp en armcare. Je trekt meer dan je duwt. Front squat, deadlift, dumbbell press en landmine press zijn de basis. Zware barbell overhead press zit er niet in en back squat en barbell bench press staan alleen als wisseloptie klaar, omdat ze je werpschouder meer belasten.</p>
  <p>Je begint met spieropbouw, gaat door naar maximale kracht en eindigt de laatste 7 weken voor je eerste wedstrijd met kracht naar snelheid. Na elke training past de app je gewichten aan. Na ongeveer drie stevige weken volgt een lichtere.</p>
@@ -171,7 +172,7 @@ const enL=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" en "+a[a.length-1]
 /* ---------- gooien ---------- */
 let tl=null,KP="",gsub="nu",wsub="vandaag",psel="";
 const pen=()=>tl&&C.pens[tl.id];
-const savePen=s=>{C._pv=(C._pv||0)+1;C.pens[s.id]=s;save("t/"+s.id)};
+const savePen=s=>{C._pv=(C._pv||0)+1;C.pens[s.id]=s;save("t/"+s.id);if(s.forP&&s.status=="done")cForPush()};
 const ZW=17,ZH=22,GR=42,BR=1.45,keep=()=>{const y=scrollY;render();scrollTo(0,y)},toZone=()=>{const z=$("#zone");if(z)z.scrollIntoView({block:"end"})};
 function pReplay(ps){let b=0,s=0,cur=null;const abs=[];for(const p of ps){if(!cur||p.nab){cur={i:abs.length,ps:[],end:null};abs.push(cur);b=0;s=0}cur.ps.push(p);
  if(p.r=="B")b++;else if(p.r=="S")s++;else if(p.r=="F"){if(s<2)s++}else if(p.r=="X")cur.end="X";if(b>=4)cur.end="BB";if(s>=3)cur.end="K";cur.b=b;cur.s=s;if(cur.end)cur=null}
@@ -215,7 +216,7 @@ function vGooi(){if(!C.profile.setup)return vSetup();
  if(!tl){const a=Object.values(C.pens).find(s=>s.status=="active"&&s.pitches.length);if(a)tl=newTl(a.id,a.pitches[a.pitches.length-1])}
  if(pen())return vLogger();tl=null;
  const d=today(),T=throwLvl(C,d),r=recovery(C,d,chk),L=bpAll(C),wk=wLoad(C,d).a;
- const top=`<div class="hero"><p class="meta"><span>${fdl(d)}</span><span>Afgelopen 7 dagen ${wk} worpen</span></p><h1>Gooien</h1><p class="why">${T.game?"Wedstrijddag"+(T.game.opp?" tegen "+esc(T.game.opp):"")+".":"Vandaag op je schema: "+THR[T.l].toLowerCase()+"."} Elke sessie telt mee voor je herstel en je workouts.</p><div class="foot">${readyTip(T,r,1)}<div class="g3">${Object.keys(TK).filter(k=>k!="ct").map(k=>`<button class="go" data-a="gnew" data-v="${k}">Start ${TK[k].toLowerCase()}</button>`).join("")}<button class="go" data-a="lt" data-id="" style="background:#fff;color:#17130f">Long toss loggen</button></div></div></div>${wlNote(d)}${ctCard(d)}${subTabs("gsub",gsub,[["nu","Sessies"],["ana","Analyse"],["plan","Schema"]])}`;
+ const top=`<div class="hero"><p class="meta"><span>${fdl(d)}</span><span>Afgelopen 7 dagen ${wk} worpen</span></p><h1>Gooien</h1><p class="why">${T.game?"Wedstrijddag"+(T.game.opp?" tegen "+esc(T.game.opp):"")+".":"Vandaag op je schema: "+THR[T.l].toLowerCase()+"."} Elke sessie telt mee voor je herstel en je workouts.</p><div class="foot">${readyTip(T,r,1)}<div class="g3">${Object.keys(TK).filter(k=>k!="ct").map(k=>`<button class="go" data-a="gnew" data-v="${k}">Start ${TK[k].toLowerCase()}</button>`).join("")}<button class="go" data-a="lt" data-id="" style="background:#fff;color:#17130f">Long toss loggen</button></div></div></div>${cForH()}${wlNote(d)}${ctCard(d)}${subTabs("gsub",gsub,[["nu","Sessies"],["ana","Analyse"],["plan","Schema"]])}`;
  if(gsub=="ana")return top+vAna();
  if(gsub=="plan"){const G=[...C.games.list].sort((a,b)=>a.date<b.date?-1:1).filter(g=>g.date>=d);return top+`<h2>Je werphand</h2><div class="sub">${[["R","Rechts"],["L","Links"]].map(([k,t])=>`<button data-a="phand" data-v="${k}" aria-pressed="${(C.profile.hand||"R")==k}">${t}</button>`).join("")}</div><p class="mut">Nodig om te zeggen of je arm-side of glove-side mist.</p><h2>Je pitches</h2><p class="mut">Deze knoppen zie je tijdens het loggen.</p><div class="chips">${Object.keys(PT).map(k=>`<button class="chip" data-a="pars" data-v="${k}" aria-pressed="${ars().includes(k)}">${PT[k]}</button>`).join("")}</div>
  <h2>Gooien in een gewone week</h2><p class="mut">Voor één afwijkende dag tik je bij Vandaag op die dag.</p>${weekSel()}
@@ -344,6 +345,50 @@ function vSets(){const B=setRows(),HI=x=>+x.int>=95,LO=x=>x.int!=null&&+x.int<=8
 
 const LANG=(()=>{try{return localStorage.getItem("pt:lang")||"nl"}catch{return"nl"}})(),PHK="pt:photo",photo=()=>{try{return localStorage.getItem(PHK)}catch{return null}};
 function setPhoto(t){const f=t.files&&t.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);try{localStorage.setItem(PHK,c.toDataURL("image/jpeg",.82));toast("Foto opgeslagen.");render()}catch{toast("Deze foto is te groot om op te slaan.")}};im.onerror=()=>toast("Deze foto kon niet worden geopend.");im.src=u}
+/* ---------- account en team (server) ---------- */
+let cq=LS.g("cq")||{},cBusy=0,cT=null,ME=LS.g("me")||null,cErr="",cAuto=1,cFor=null;
+const cOn=()=>!!(window.Cloud&&Cloud.user()),cMeta=()=>LS.g("cmeta")||{},cMetaS=o=>LS.s("cmeta",{...cMeta(),...o}),isCoach=()=>!!(ME&&ME.role=="coach");
+function cMark(k){if(!cOn()||isCoach())return;cq[k]=1;LS.s("cq",cq);clearTimeout(cT);cT=setTimeout(cPush,2000)}
+function cStat(){if(cErr=="offline")return"Geen verbinding. Wijzigingen worden later verstuurd.";if(cErr=="fail")return"Synchroniseren mislukt. De app probeert het opnieuw.";const n=Object.keys(cq).length,m=cMeta();return(m.at?"Laatst gesynchroniseerd: "+new Date(m.at).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+".":"Nog niet gesynchroniseerd.")+(n?" "+n+" wijzigingen wachten.":"")}
+async function cPush(){if(!cOn()||isCoach()||cBusy||navigator.onLine===false)return;const ks=Object.keys(cq);if(!ks.length)return;cBusy=1;const uid=Cloud.user().id;
+ try{for(let i=0;i<ks.length;i+=40){const part=ks.slice(i,i+40),rows=part.map(k=>{const v=docOf(k),gone=!v||k.startsWith("t/")&&!(v.pitches&&v.pitches.length);return{user_id:uid,key:k,data:gone?{}:clone(v),deleted:gone}});await Cloud.put(rows);for(const k of part)delete cq[k];LS.s("cq",cq)}cMetaS({at:Date.now()});cErr=""}
+ catch(e){cErr=e.code=="offline"?"offline":"fail";if(e.status==401||e.status==403)cCheck()}
+ finally{cBusy=0;const g=$("#cst");if(g)g.textContent=cStat()}}
+const cPlan=d=>((C.coach&&C.coach.plans)||[]).find(p=>p.kind=="workout"&&p.day==d&&p.data&&Array.isArray(p.data.items)&&p.data.items.length);
+async function cMe(){const me=await Cloud.rpc("me");if(me&&me.role=="coach"&&me.coach_of&&me.coach_of.length){try{const R=await Cloud.rpc("team_roster",{p_team:me.coach_of[0].id});me.players=(R||[]).filter(r=>r.player_id).map(r=>({id:r.player_id,n:r.player_name||r.label||r.email||"Speler"}))}catch{me.players=[]}}ME=me;LS.s("me",me);return me}
+async function cPull(){if(!cOn()||navigator.onLine===false)return;
+ try{const me=Cloud.user().id;if(isCoach()){await cMe();await cForPush();return}if(!await cCheck())return;
+  const m=cMeta(),rows=await Cloud.docs(me,m.since);let ch=0,since=m.since;
+  for(const r of rows||[]){since=r.updated_at;if(r.updated_by==me)continue;const k=r.key,id=k.slice(2);
+   if(k.startsWith("t/")){if(r.deleted)delete C.pens[id];else C.pens[id]={...r.data,id,by:"coach"};C._pv=(C._pv||0)+1;ch=1}
+   else if(k.startsWith("s/")){if(r.deleted)delete C.sessions[id];else C.sessions[id]={...r.data,id};ch=1}}
+  if(since!=m.since)cMetaS({since});
+  const P=await Cloud.api("plans?select=id,day,kind,title,data,player_id&day=gte."+add(today(),-1)+"&day=lte."+add(today(),21)+"&order=day.asc")||[];
+  if(JSON.stringify(P)!=JSON.stringify((C.coach||{}).plans||[])){C.coach={plans:P};ch=1}
+  for(const p of P)if(p.kind=="throw"&&p.data&&p.data.l!=null&&+C.throws.over[p.day]!==+p.data.l){C.throws.over={...C.throws.over,[p.day]:+p.data.l};save("throws");ch=1}
+  cErr="";if(ch){persist();if(!$("#dlg").open&&!tl)keep()}}
+ catch(e){if(e.status==401||e.status==403)cCheck();else if(e.code=="offline")cErr="offline"}}
+async function cCheck(){if(!cOn())return false;try{if(isCoach())return true;const ok=await Cloud.rpc("device_active",{p_device:Cloud.dev()});if(ok===false){await Cloud.signOut();ME=null;LS.s("me",null);cq={};LS.s("cq",cq);render();toast("Je bent op een ander toestel ingelogd. Hier ben je uitgelogd, je gegevens blijven op deze telefoon.");return false}}catch{}return true}
+async function cLink(){const me=await cMe();if(me.role=="coach"&&!C.profile.setup){C.profile.setup=1;persist()}
+ if(me.role!="coach"){try{await Cloud.rpc("bind_device",{p_device:Cloud.dev()})}catch(e){if(e.code=="device_limit"){await Cloud.signOut();ME=null;LS.s("me",null)}throw e}
+  const rows=await Cloud.docs(me.id)||[],srv={};for(const r of rows)if(!r.deleted)srv[r.key]=r.data;
+  const has=Object.keys(C.sessions).length||Object.keys(C.pens).some(k=>C.pens[k].pitches&&C.pens[k].pitches.length)||C.profile.setup;
+  if(!has&&Object.keys(srv).length){for(const[k,v]of Object.entries(srv)){if(k.startsWith("s/"))C.sessions[k.slice(2)]=v;else if(k.startsWith("t/"))C.pens[k.slice(2)]=v;else if(DOCS.includes(k))C[k]=merge(DEF[k],v)}reg(C);C._pv=(C._pv||0)+1}
+  else{for(const[k,v]of Object.entries(srv)){if(k.startsWith("s/")&&!C.sessions[k.slice(2)])C.sessions[k.slice(2)]=v;else if(k.startsWith("t/")&&!C.pens[k.slice(2)])C.pens[k.slice(2)]=v}for(const k of allKeys())cq[k]=1;LS.s("cq",cq)}
+  cMetaS({since:rows.length?rows[rows.length-1].updated_at:null});persist();await cPush()}
+ await cPull()}
+// Coach logt een bullpen voor een speler: na afronden gaat hij naar die speler.
+async function cForPush(){if(!cOn()||!isCoach())return;for(const s of Object.values(C.pens))if(s.forP&&s.status=="done"&&!s.sent&&s.pitches.length){try{const{forP,forN,sent,...d}=s;await Cloud.put([{user_id:forP,key:"t/"+s.id,data:{...d,coach:1},deleted:false}]);s.sent=1;persist()}catch{}}}
+function cBoot(){if(!cOn())return;setTimeout(()=>cCheck().then(cPull).then(cPush),1200)}
+setInterval(()=>{if(document.visibilityState=="visible"&&cOn())cPull().then(cPush)},300000);
+addEventListener("online",()=>{if(cOn()){cPush();cPull()}});
+const cErrT=e=>({invalid_credentials:"E-mail of wachtwoord klopt niet.",email_not_confirmed:"Bevestig eerst je e-mailadres via de mail die je kreeg.",device_limit:"Je bent deze maand al 3 keer van toestel gewisseld. Vraag je coach om dit toestel vrij te geven.",offline:"Geen verbinding.",user_already_exists:"Er bestaat al een account met dit e-mailadres.",weak_password:"Kies een wachtwoord van minstens 8 tekens.",over_email_send_rate_limit:"Te veel mails verstuurd. Probeer het over een uur opnieuw.",unknown_key:"Deze sleutel bestaat niet.",key_in_use:"Deze sleutel is al in gebruik.",already_in_team:"Je zit al in een team."})[e&&e.code]||"Dat lukte niet. Probeer het opnieuw.";
+function cloudSet(){const u=cOn()&&Cloud.user();
+ if(!u)return`<h2>Account en team</h2><p>Met een account staan je gegevens veilig online. Met de sleutel van je team ziet je coach je gooisessies, workouts en belasting.</p><label>E-mail<input id="ce" type="email" autocomplete="username" autocapitalize="off"></label><label style="margin-top:10px">Wachtwoord<input id="cpw" type="password" autocomplete="current-password"></label><p class="row" style="gap:8px;justify-content:flex-start"><button class="fix" data-a="cin">Inloggen</button><button class="fix" data-a="cup">Account maken</button></p><p><button class="lnk" data-a="crs">Wachtwoord vergeten</button></p>`;
+ const me=ME||{};
+ return`<h2>Account en team</h2><p>Ingelogd als <b>${esc(u.email)}</b>${me.role=="coach"?" (coach)":""}.</p>${me.team?`<p>Team: <b>${esc(me.team.name)}</b>. Je coach ziet je gooisessies, workouts en belasting, maar niet je check-in.</p>`:me.role=="coach"?`<p>Beheer je team op het <a href="coach.html" style="color:var(--act);font-weight:600">dashboard voor coaches</a>. Bij Gooien kun je loggen voor een speler.</p>`:`<label>Sleutel van je team<input id="ck" placeholder="PT-XXXX-XXXX" autocapitalize="characters"></label><p><button class="fix" data-a="ckey">Koppelen</button></p>`}<label style="margin-top:10px">Je naam, zichtbaar voor je coach<input id="cn" value="${esc(me.name||"")}" maxlength="60"></label><p class="row" style="gap:8px;justify-content:flex-start;flex-wrap:wrap"><button class="fix" data-a="cname">Naam opslaan</button><button class="fix" data-a="csync">Nu synchroniseren</button><button class="fix" data-a="cout">Uitloggen</button></p><p class="mut" id="cst">${cStat()}</p>`}
+function cForH(){if(!isCoach()||!ME.players||!ME.players.length)return"";return`<div class="note"><b>Loggen voor</b><div class="chips" style="margin-top:6px">${[{id:"",n:"Mezelf"},...ME.players].map(p=>`<button class="chip" data-a="cfor" data-v="${esc(p.id)}" aria-pressed="${(cFor?cFor.id:"")==p.id}">${esc(p.n)}</button>`).join("")}</div>${cFor?`<p class="mut" style="margin:6px 0 0">Een nieuwe sessie gaat na afronden naar ${esc(cFor.n)}.</p>`:""}</div>`}
+
 function langSet(){return`<h2>Taal</h2><div class="chips">${[["nl","Nederlands"],["en","English"],["es","Español"],["ja","日本語"]].map(([k,n])=>`<button class="chip" data-a="lang" data-v="${k}" aria-pressed="${LANG==k}">${n}</button>`).join("")}</div>`}
 function photoSet(){const p=photo();return`<h2>Foto bovenaan</h2><p class="mut">Kies een eigen foto voor bovenaan Vandaag en je workout, in plaats van de tekening. De foto blijft op deze telefoon.</p>${p?`<img class="hphoto" src="${p}" alt="">`:""}<label>Foto kiezen<input id="phin" type="file" accept="image/*" data-c="photo"></label>${p?`<p><button data-a="phdel">Foto weghalen</button></p>`:""}`}
 function vToday(){if(!C.profile.setup)return vSetup();const d=today(),st=replay(C),s=C.sessions[d],b=build(C,st,d,chk,typ),T=b.P.T,P=PH[b.ph],ps=T.bp,w=week(C,d,14);
@@ -445,6 +490,16 @@ function ownD(){dialog(`<button class="x" data-a="dx">Sluiten</button><h2 style=
 const actM=()=>document.querySelectorAll("[data-a=actset]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k=="i"?ac.i==b.dataset.v:ac.g.includes(b.dataset.v)));
 const readNum=(id)=>num($("#"+id)?.value);
 const A={
+ async cin(){const e=$("#ce").value.trim(),p=$("#cpw").value;if(!e||!p){toast("Vul je e-mail en wachtwoord in.");return}try{await Cloud.signIn(e,p);await cLink();if($("#dlg").open)$("#dlg").close();if(isCoach())tab="gooi";render();toast("Ingelogd.")}catch(x){toast(cErrT(x));render()}},
+ async cup(){const e=$("#ce").value.trim(),p=$("#cpw").value;if(!e){toast("Vul je e-mail en wachtwoord in.");return}if(p.length<8){toast("Kies een wachtwoord van minstens 8 tekens.");return}try{const r=await Cloud.signUp(e,p);if(r=="in"){await cLink();render();toast("Account gemaakt.")}else toast("Check je mail en bevestig je account. Log daarna hier in.")}catch(x){toast(cErrT(x))}},
+ async crs(){const e=$("#ce").value.trim();if(!e){toast("Vul eerst je e-mail in.");return}try{await Cloud.reset(e);toast("Je krijgt een mail om je wachtwoord te herstellen.")}catch(x){toast(cErrT(x))}},
+ async ckey(){const k=$("#ck").value.trim();if(!k)return;try{const t=await Cloud.rpc("claim_seat",{p_code:k});await cMe();render();toast("Gekoppeld aan "+t+".")}catch(x){toast(cErrT(x))}},
+ async cname(){try{await Cloud.rpc("set_name",{p_name:$("#cn").value});await cMe();toast("Naam opgeslagen.")}catch(x){toast(cErrT(x))}},
+ async csync(){await cPush();await cPull();render();toast(cErr?cErrT({code:cErr}):"Gesynchroniseerd.")},
+ async cout(){await cPush();await Cloud.signOut();ME=null;LS.s("me",null);cq={};LS.s("cq",cq);LS.s("cmeta",null);cFor=null;render();toast("Uitgelogd. Je gegevens blijven op deze telefoon.")},
+ cacc(){dialog(`<button class="x" data-a="dx">Sluiten</button>${cloudSet()}`)},
+ cfor(b){const v=b.dataset.v;cFor=v?(ME.players||[]).find(p=>p.id==v)||null:null;keep()},
+
  lang(b){try{localStorage.setItem("pt:lang",b.dataset.v)}catch{}location.reload()},
  phdel(){try{localStorage.removeItem(PHK)}catch{}render()},
  sfoc(b){document.querySelectorAll("[data-a=sfoc]").forEach(x=>x.setAttribute("aria-pressed",x==b));$("#gf").value=""},
@@ -462,7 +517,7 @@ const A={
  sub(b){if(b.dataset.k=="gsub")gsub=b.dataset.v;else wsub=b.dataset.v;keep()},
  gnew(b){const k=b.dataset.v;dialog(`<button class="x" data-a="dx">Sluiten</button><h2 style="margin-top:8px">${TK[k]}</h2><p class="mut" style="margin-top:0">Gooi je in setjes? Begin met set 1. Tijdens het loggen start je met Nieuwe set de volgende.</p>${setForm("",null,null)}<button class="eq" role="switch" id="gx" data-a="gxt" aria-checked="false" style="margin-top:8px"><span>Hele sessie niet meetellen, ik experimenteer</span><b>Uit</b></button><p><button class="go" data-a="gstart" data-v="${k}">Start</button></p>`)},
  gxt(b){const on=b.getAttribute("aria-checked")!="true";b.setAttribute("aria-checked",on);b.lastElementChild.textContent=on?"Aan":"Uit"},
- gstart(b){const id="p"+Date.now().toString(36),v=formVal(),s={id,kind:b.dataset.v,date:new Date().toISOString(),status:"active",focus:v.f,plan:v.plan,sets:[v],excl:$("#gx").getAttribute("aria-checked")=="true"?1:0,note:"",pitches:[]};
+ gstart(b){const id="p"+Date.now().toString(36),v=formVal(),s={...(cFor?{forP:cFor.id,forN:cFor.n}:{}),id,kind:b.dataset.v,date:new Date().toISOString(),status:"active",focus:v.f,plan:v.plan,sets:[v],excl:$("#gx").getAttribute("aria-checked")=="true"?1:0,note:"",pitches:[]};
   C.profile.lint=v.int;C.pens[id]=s;tl=newTl(id);$("#dlg").close();tab="gooi";render();toZone()},
  pnt(){tl.tgt=null;tl.step="a";keep()},prt(){tl.tgt=null;tl.step="t";keep()},
  ptype(b){tl.type=b.dataset.v;keep()},pdel(b){tl.del=b.dataset.v;keep()},
@@ -525,7 +580,7 @@ const A={
   C.logs.velo.push({d:today(),v:p.velo});C.logs.bw.push({d:today(),v:bw});DOCS.forEach(save);render();top_()},
  eq(b){const k=b.dataset.k;C.profile.eq[k]=C.profile.eq[k]?0:1;save("profile");$("#eqb").innerHTML=eqIn();$("#q-"+k).focus({preventScroll:true})},
  chk(b){const k=b.dataset.k,v=+b.dataset.v;chk[k]==v?delete chk[k]:chk[k]=v;C.logs.chk={...(C.logs.chk||{}),[today()]:{...chk}};save("logs");const y=scrollY;render();scrollTo(0,y)},
- type(b){typ=b.dataset.v||null;render();top_()},
+ type(b){typ=b.dataset.v||null;cAuto=0;render();top_()},
  begin(){const s=build(C,replay(C),today(),chk,typ);delete s.P;s.status="active";s.ts=Date.now();saveS(s);open=s.id;typ=null;render();top_()},
  edit(b){open=b.dataset.d;tab="train";render();top_()},past(b){const s=C.sessions[b.dataset.d];dialog(`<button class="x" data-a="dx">Sluiten</button><h2 style="margin-top:8px">${sName(s)}</h2><p>${fdl(s.date)}</p>${log(s)}<p><button class="go" data-a="edit" data-d="${s.date}">Aanpassen</button></p>`)},
  close(){shut=open;open=null;render();top_()},
@@ -587,7 +642,7 @@ document.addEventListener("change",e=>{const t=e.target,c=t.dataset.c;if(!c)retu
  if(c=="phase"){C.profile.phase=t.value;save("profile")}
  if(c=="set"){const p=t.dataset.p.split("."),txt=t.dataset.p=="mb",v=txt?t.value:num(t.value);if(!txt&&v<=0){toast("Vul een getal groter dan 0 in.");const o=p.length>1?C.profile[p[0]][p[1]]:C.profile[p[0]];t.value=o==null?"":nl(o);return}p.length>1?C.profile[p[0]][p[1]]=v:C.profile[p[0]]=v;save("profile");toast("Opgeslagen.")}
 });
-document.addEventListener("visibilitychange",()=>{wake();if(document.visibilityState=="hidden")flush();else{bpAuto();hPull();if(today()!=lastDay){lastDay=today();chk={};typ=null;open=null;render()}}});
+document.addEventListener("visibilitychange",()=>{wake();if(document.visibilityState=="hidden")flush();else{bpAuto();hPull();if(cOn())cPull();if(today()!=lastDay){lastDay=today();chk={};typ=null;open=null;render()}}});
 if(APP&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;const show=()=>{if(r.waiting&&navigator.serviceWorker.controller){$("#sync").innerHTML='Er is een nieuwe versie. <button data-a="upd">Nu bijwerken</button>'}};show();r.addEventListener("updatefound",()=>r.installing?.addEventListener("statechange",show));r.update().catch(()=>{})}).catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,open,chk,tEnd}));
 const boot=d=>{if(d){tab=TABS.some(t=>t[0]==d.tab)?d.tab:tab;open=d.open||null;chk=d.chk||{};if(d.tEnd>Date.now())rest((d.tEnd-Date.now())/1000)}start()};

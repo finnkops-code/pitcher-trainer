@@ -150,5 +150,11 @@
 "\" week\":\" weken\"",
 "\" week\":\" weeks\""
 ]
+],
+"coach.js": [
+[
+"const LOC=\"nl-NL\";",
+"const LOC=\"en-GB\";"
+]
 ]
 }

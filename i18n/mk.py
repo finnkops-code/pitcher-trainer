@@ -23,6 +23,7 @@ for L in ('es','ja'):
             l=l.rstrip('\n')
             if l:n,t=l.split('|',1);d[S[int(n)-1]]=t
     d.update(extra[L])
+    for row in json.load(open('new-strings-2.json')):d[row[0]]=row[1+('en','es','ja').index(L)]
     if L=="es":d["Foul"]="Foul"
     json.dump({"t":d,"ts":TS[L],"skip":en['skip']+["Español","日本語"]},open(f'nl-{L}.json','w'),ensure_ascii=False,indent=0)
     out={}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pitcher trainer voor coaches</title><meta name="robots" content="noindex"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;src:url(barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;src:url(barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{--acc:#f4701f;--act:#b8460a;--ink:#17130f;--mut:#6b625a;--line:#e6dfd6;--soft:#f3efe9;--bad:#b3261e;--ok:#1f7a3a}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--ink);background:#fff}
+header{background:var(--ink);color:#fff;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header b{font:700 24px "Barlow Condensed",sans-serif;letter-spacing:.3px}header .sp{flex:1}
+header button{background:transparent;color:#fff;border:1px solid #555;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+nav{display:flex;gap:6px;padding:10px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--soft)}
+nav button{border:0;background:transparent;padding:8px 14px;border-radius:8px;font:600 15px Barlow,sans-serif;cursor:pointer;color:var(--ink)}
+nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:20px}
+h1{font:700 34px/1.1 "Barlow Condensed",sans-serif;margin:8px 0 6px}h2{font:700 24px "Barlow Condensed",sans-serif;margin:26px 0 8px}
+.mut{color:var(--mut)}.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{font:inherit;border:1px solid #cfc6bb;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);max-width:100%}
+input[type=number]{width:80px}
+button.go{background:var(--acc);color:var(--ink);border:0;border-radius:8px;padding:10px 18px;font:600 16px Barlow,sans-serif;cursor:pointer}
+button.b{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:600 14px Barlow,sans-serif;cursor:pointer;color:var(--ink)}
+button.lnk{background:none;border:0;color:var(--act);font:600 inherit;cursor:pointer;padding:0;text-align:left}
+button.del{color:var(--bad)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}td.n,th.n{text-align:right}td.w{white-space:normal;min-width:240px}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}.tag.bad{background:#fde7e5;color:var(--bad)}.tag.ok{background:#e4f3e8;color:var(--ok)}.tag.n{background:var(--soft);color:var(--mut)}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.kpi{background:var(--soft);border-radius:10px;padding:12px}.kpi b{display:block;font:700 30px "Barlow Condensed",sans-serif}.kpi span{font-size:14px;color:var(--mut)}
+code{font:600 15px ui-monospace,monospace;background:var(--soft);padding:3px 6px;border-radius:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;display:none;max-width:90vw}
+.auth{max-width:420px}.auth input{width:100%}
+</style></head><body>
+<div id="app"><main><p id="load">Laden…</p></main></div><div id="toast"></div>
+<script>(function(){var L="";try{L=localStorage.getItem("pt:lang")||""}catch(e){}if(["en","es","ja"].indexOf(L)<0)L="";if(L){document.documentElement.lang=L;L="."+L}["data","engine","cloud","coach"].forEach(function(f){document.write('<script src="'+f+(f=="cloud"?"":L)+'.js"><\/script>')})})()</script>
+</body></html>

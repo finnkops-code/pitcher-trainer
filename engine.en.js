@@ -194,7 +194,7 @@ const workT=it=>{const k=EX[it.ex],s=it.sets[0];return it.sets.length*((k.m=="mi
 const mins=its=>Math.round((its.length?420:0)/60+its.reduce((a,i)=>a+workT(i)+(i.role=="m"?300:0),0)/60);
 
 function build(c,st,d,chk,typ){
- chk=chk||{};const P=pick(c,d,chk),own=typ&&typ.startsWith("own:")?c.own.list.find(o=>o.id==typ.slice(4))||{n:"Own workout",ex:[]}:null,type=own?"OW":typ||P.type,ph=P.P.k,dl=deload(c,d,ph),low=chk.sleep==1||chk.mus==1,T=TPL[type],o={date:d,type,easy:dl||ph=="tra",low,rec:P.rec};
+ chk=chk||{};const cp=typ&&typ.startsWith("coach:")?((c.coach&&c.coach.plans)||[]).find(p=>p.id==typ.slice(6)&&p.data&&Array.isArray(p.data.items)):null,P=pick(c,d,chk),own=cp?{n:cp.title||"Workout from your coach",ex:cp.data.items.map(i=>i&&i.ex).filter(x=>EX[x])}:typ&&typ.startsWith("own:")?c.own.list.find(o=>o.id==typ.slice(4))||{n:"Own workout",ex:[]}:null,type=own?"OW":typ||P.type,ph=P.P.k,dl=deload(c,d,ph),low=chk.sleep==1||chk.mus==1,T=TPL[type],o={date:d,type,easy:dl||ph=="tra",low,rec:P.rec};
  let its=[];const used=new Set();
  for(const e of T.l){const[bl,sl,role]=e.split(" ");let l=SLOT[sl].filter(i=>usable(c,i)&&!used.has(i));
   if(chk.arm==1){l=l.filter(i=>!EX[i].arm);if(sl=="squat"&&l.includes("goblet"))l=["goblet"]}
@@ -202,13 +202,14 @@ function build(c,st,d,chk,typ){
   if(!l.length)continue;used.add(l[0]);const it=item(c,st,l[0],role,ph,o);it.slot=sl;it.bl=bl;its.push(it)}
  label(its);
  if(own){let big=0;for(const id of own.ex){const k=EX[id];if(!k||chk.arm==1&&k.arm)continue;const r=roleOf(id,!big);if(r=="m")big=1;const it=item(c,st,id,r,ph,o);it.slot=Object.keys(SLOT).find(s=>SLOT[s][0]==id);its.push(it)}}
+ if(cp){const q=cp.data.items.filter(i=>i&&EX[i.ex]).map(i=>({...i}));for(const it of its){const j=q.findIndex(x=>x.ex==it.ex&&!x.u);if(j<0)continue;const x=q[j];x.u=1;const n=Math.max(1,Math.min(12,Math.round(+x.n)||it.sets.length)),b=it.sets[0]||{w:0,tr:8},w=x.w!=null&&x.w!==""&&isFinite(+x.w)?+x.w:b.w,r=Math.max(1,Math.round(+x.r)||b.tr);it.sets=Array.from({length:n},()=>({tw:w,tr:r,w,r,d:0}));if(+x.rest)it.rest=+x.rest;if(x.note)it.note=String(x.note).slice(0,120);it.coach=1}}
  const lim_=own?1e9:chk.min||c.profile.min||90,cut=["fore","calf","sp","tri","carry","delt","curl","arot","stab","add","y","side","er","ham","rot","anti","face","thrust","split","land","lunge","jump","bug"];
  for(const s of cut){if(mins(its)<=lim_)break;its=its.filter(i=>i.slot!=s);label(its)}
  while(mins(its)>lim_&&its.some(i=>i.sets.length>2)){const i=its.reduce((a,b)=>b.sets.length>a.sets.length?b:a);i.sets.pop()}
- const why=typ&&typ!=P.type?["Your own choice. The advice was: "+TPL[P.type].n+"."].concat(own&&P.type=="RC"||own&&P.type=="RE"?[P.why[0]]:[]):[...P.why];
+ const why=cp?["Workout from your coach."].concat(cp.data.note?[String(cp.data.note).slice(0,200)]:[]).concat(chk.arm==1?["Exercises that load your arm were left out because of your check-in."]:[]):typ&&typ!=P.type?["Your own choice. The advice was: "+TPL[P.type].n+"."].concat(own&&P.type=="RC"||own&&P.type=="RE"?[P.why[0]]:[]):[...P.why];
  if(dl)why.push("Lighter week: you have trained hard for three weeks, now your body catches up.");
  if(low)why.push("Adjusted to how you feel: a few fewer sets and more in reserve.");
- return{id:d,date:d,type,...(own?{name:own.n}:{}),ph,deload:dl?1:0,status:"plan",chk:{...chk},why,items:its,P}}
+ return{id:d,date:d,type,...(own?{name:own.n}:{}),...(cp?{plan:cp.id}:{}),ph,deload:dl?1:0,status:"plan",chk:{...chk},why,items:its,P}}
 
 function week(c,d,n,startIdx){
  const cc={...c,sessions:{...c.sessions}},st=replay(c),out=[];

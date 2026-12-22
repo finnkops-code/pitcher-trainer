@@ -15,7 +15,7 @@ const APP=!!window.PWA,IDB={open:()=>new Promise((a,b)=>{const r=indexedDB.open(
 let iq=Promise.resolve();
 function persist(){const v={C,dirty:APP?{}:dirty,t:Date.now()};LS.s("cache",v);
  if(APP){const c=clone(v);iq=iq.then(()=>IDB.set(c)).then(()=>{if(/mislukt/.test($("#sync").textContent))say("")},()=>{const l=LS.g("cache");say(l&&l.t==c.t?"":"Saving on your phone failed. Make a backup in Settings now and check your free space.")})}}
-function save(k){gMark(k);dirty[k]=(dirty[k]||0)+1;persist();clearTimeout(fl);fl=setTimeout(flush,500)}
+function save(k){gMark(k);cMark(k);dirty[k]=(dirty[k]||0)+1;persist();clearTimeout(fl);fl=setTimeout(flush,500)}
 const saveS=s=>{C.sessions[s.id]=s;save("s/"+s.id)};
 const ref=k=>k.startsWith("t/")?db.collection("data/users/"+uid+"/lists/pens").doc(k.slice(2)):k.startsWith("s/")?db.collection("data/users/"+uid+"/lists/sessions").doc(k.slice(2)):db.doc("data/users/"+uid+"/"+k);
 async function flush(){if(busy||mode!="live")return;busy=true;
@@ -29,7 +29,7 @@ async function start(){
  let cached=LS.g("cache");
  if(APP){try{const i=await IDB.get();if(i&&(!cached||(i.t||0)>=(cached.t||0)))cached=i}catch{}mode="local";navigator.storage?.persist?.().catch(()=>{})}
  if(cached&&cached.C){C={...clone(DEF),...cached.C};for(const k of DOCS)C[k]=merge(DEF[k],C[k]||{});reg(C);dirty=cached.dirty||{};if(!APP)mode="cache";render()}
- if(APP){render();bpAuto();hPull();return}
+ if(APP){render();bpAuto();hPull();cBoot();return}
  const late=setTimeout(()=>{if(mode=="wait")$("#app").innerHTML=`<p id="load">Your data cannot be reached yet. Check your connection, the app will retry automatically.<br><br><button data-a="local">Use on this device only</button></p>`;else if(mode=="cache")say("No connection. You are working with the last saved data, your input will be sent later.")},10000);
  try{const u=await window.claude?.use("user");db=await window.claude?.use("db");uid=u&&await u.id()}catch{db=null}
  if(!db||!uid){clearTimeout(late);if(mode!="local"){mode="local";render();say("Saving online does not work here. Your data is only on this device. Open the app via your Claude account.")}return}
@@ -59,7 +59,7 @@ const seg=(lab,k,l)=>`<div class="seg"><span>${lab}</span><div>${l.map(([v,t])=>
 let skipI=false;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),alone=()=>navigator.standalone===true||matchMedia("(display-mode:standalone)").matches;
 function vInstall(){return`<div class="hero"><h1>Add the app to your Home Screen</h1><p class="why">Then it opens as a normal app and also works offline. Do this first: the app on your Home Screen has its own storage.</p><div id="hfig" data-x="shotput"></div></div>
  <ol style="font-size:18px;padding-left:24px;line-height:1.7">${ios?"<li>Open this page in Safari.</li><li>Tap Share, the square with the arrow up. If you do not see it, tap the three dots first.</li><li>Choose Add to Home Screen. Leave Open as Web App on.</li><li>Open Pitcher trainer from your Home Screen.</li>":"<li>Open this page on your iPhone in Safari.</li><li>Tap Share and choose Add to Home Screen.</li><li>Open Pitcher trainer from your Home Screen.</li>"}</ol><button class="lnk" data-a="inst">Use in the browser anyway</button>`}
-function vSetup(){if(APP&&!skipI&&!alone())return vInstall();const L=["squat","deadlift","bench","dbbench","rdl","pulldown"];return`<div class="hero"><h1>First, let us get to know you</h1><p class="why">With your weight and best lifts, the kilos are right from the first session. If you do not know a PR, leave it empty. The app starts carefully and adjusts.</p><div id="hfig" data-x="shotput"></div></div>
+function vSetup(){if(APP&&!skipI&&!alone())return vInstall();const L=["squat","deadlift","bench","dbbench","rdl","pulldown"];return`<div class="hero"><p style="margin:0 0 6px"><button class="lnk" data-a="cacc" style="color:inherit;text-decoration:underline">Coach or already have an account? Sign in</button></p><h1>First, let us get to know you</h1><p class="why">With your weight and best lifts, the kilos are right from the first session. If you do not know a PR, leave it empty. The app starts carefully and adjusts.</p><div id="hfig" data-x="shotput"></div></div>
 <h2>About you</h2><div class="g2"><label>Body weight (kg)<input id="s-bw" inputmode="decimal" value="${C.profile.bw||""}"></label><label>Time per session (min)<input id="s-min" inputmode="numeric" value="${C.profile.min}"></label><label>Fastball now (mph)<input id="s-velo" inputmode="decimal" value="${C.profile.velo}"></label><label>Goal (mph)<input id="s-goal" inputmode="decimal" value="${C.profile.goal}"></label></div>
 <h2>Your best lifts</h2><p class="mut">Weight and how many reps you did. For dumbbells, per hand.</p>${L.map(i=>`<div class="row" style="margin:10px 0"><span>${EX[i].n}</span><label class="fix" style="width:92px">Kg<input id="s-w-${i}" inputmode="decimal"></label><label class="fix" style="width:92px">Reps<input id="s-r-${i}" inputmode="numeric" placeholder="1"></label></div>`).join("")}
 <h2>When do you throw?</h2>${weekSel()}
@@ -73,13 +73,14 @@ function vDay(){
  if(!C.profile.setup)return vSetup();
  const d=today(),s=C.sessions[d];if(s&&s.status=="active"&&open==null&&shut!=d)open=d;if(open)return vSession(C.sessions[open]);
  const st=replay(C);if(s)return vDone(s,st);
+ if(typ==null&&cAuto){const p=cPlan(d);if(p)typ="coach:"+p.id}
  const b=build(C,st,d,chk,typ),T={n:sName(b)},P=PH[b.ph],main=(b.items.find(i=>i.role=="m")||b.items.find(i=>i.role=="p")||(b.type=="OW"&&b.items[0])||{ex:"bike"}).ex,g=b.P.T;
  return`<div class="hero"><p class="meta"><span>${fdl(d)}</span><span>${P.n}${b.deload?", lighter week":""}</span></p><h1>${T.n}</h1><p class="why"><b>${b.type!="OW"&&TPL[b.type].sub?TPL[b.type].sub+". ":""}</b>${b.why.map(esc).join(" ")}</p><div id="hfig" data-x="${main}"></div><div class="foot"><p class="meta">${b.items.length?`<span>About ${mins(b.items)} minutes</span><span>${b.items.length} exercises</span>`:"<span>Sleep, eat well and let your body do the work</span>"}${g.l?`<span>Throwing: ${(g.game?"game":THR[g.l].toLowerCase())}</span>`:""}</p>${b.items.length?`<button class="go" data-a="begin">Start session</button>`:`<button class="go" data-a="type" data-v="RC">Move lightly anyway</button>`}</div></div>
  ${Object.keys(chk).length?`<p class="mut" style="margin-top:14px">Adjusted to your check-in on Today.</p>`:""}
  ${chk.arm==1?`<div class="note"><b>Arm pain is not muscle soreness.</b> Everything that loads your arm has been removed from this session. Do not throw today, and see a (sports) physio or doctor if it persists, comes back, or you notice loss of strength or tingling.</div>`:""}
  ${b.items.length?`<h2>Your session</h2>${b.type!="RE"&&!(C.profile.eq.bar||C.profile.eq.db)?`<div class="note"><b>Barbell and dumbbells are off.</b> That leaves very little. Turn on what you have in <button class="lnk" data-a="tab" data-v="set">Settings</button></div>`:""}${b.items.some(i=>/2/.test(i.lab||""))?`<p class="mut">Same letter is a superset: alternate B1 and B2 with short rest in between.</p>`:""}${b.items.map((i,n)=>`<button class="li${i.role=="m"?" main":""}" data-a="info" data-x="${i.ex}">${figure(i.ex,1)}<span><b>${i.lab?i.lab+". ":""}${EX[i.ex].n}</b><small>${{p:"Explosive",m:"Main lift",s:"Heavy accessory",a:"Hypertrophy",c:"Arm care",k:"Core",o:"Mobility"}[i.role]}${i.sets[0].top?", with PR attempt":i.est&&EX[i.ex].m=="w"?", starting weight estimated":""}</small></span><span class="rx num">${rx(i)}</span></button>`).join("")}`:""}
  <h2>Rather do something else?</h2><div class="chips">${Object.keys(TPL).filter(t=>t!="RE"&&t!="OW"&&t!=b.type).map(t=>`<button class="chip" data-a="type" data-v="${t}">${TPL[t].n}</button>`).join("")}${typ?`<button class="chip" data-a="type" data-v="">Back to advice</button>`:""}</div>
- <h3 style="margin:22px 0 8px">Your own workouts</h3>${C.own.list.map(o=>`<div class="row" style="margin:6px 0"><button data-a="type" data-v="own:${esc(o.id)}" aria-pressed="${typ=="own:"+o.id}" class="chip" style="text-align:left">${clean(o.n)}</button><button class="fix" data-a="own" data-id="${esc(o.id)}">Change</button></div>`).join("")}<p><button data-a="own" data-id="">Build a workout</button></p>${actsH(d)}`}
+ ${cPlan(today())?`<h3 style="margin:22px 0 8px">From your coach</h3><button data-a="type" data-v="coach:${esc(cPlan(today()).id)}" aria-pressed="${typ=="coach:"+cPlan(today()).id}" class="chip" style="text-align:left">${esc(clean(cPlan(today()).title||"Workout from your coach"))}</button>`:""}<h3 style="margin:22px 0 8px">Your own workouts</h3>${C.own.list.map(o=>`<div class="row" style="margin:6px 0"><button data-a="type" data-v="own:${esc(o.id)}" aria-pressed="${typ=="own:"+o.id}" class="chip" style="text-align:left">${clean(o.n)}</button><button class="fix" data-a="own" data-id="${esc(o.id)}">Change</button></div>`).join("")}<p><button data-a="own" data-id="">Build a workout</button></p>${actsH(d)}`}
 const prsOn=(s,st)=>s.items.flatMap(i=>(st[i.ex].prs||[]).filter(p=>p.date==s.date).slice(-1).map(p=>({id:i.ex,...p})));
 function vDone(s,st){const n=s.items.reduce((a,i)=>a+doneSets(i).length,0),kg=s.items.reduce((a,i)=>a+(EX[i.ex].m=="w"&&!EX[i.ex].reps?doneSets(i).reduce((q,x)=>q+x.w*x.r*(EX[i.ex].hand?2:1)*(EX[i.ex].side?2:1),0):0),0),p=prsOn(s,st),m=build(C,st,add(s.date,1),{}),main=(s.items.find(i=>i.role=="m")||s.items[0]||{ex:"cmj"}).ex;
  return`<div class="hero"><p class="meta"><span>${fdl(s.date)}</span><span>${s.status=="done"?"Saved":"In progress"}</span></p><h1>${sName(s)}${s.status=="done"?" done":""}</h1><p class="why">${n} ${n==1?"set":"sets"}${kg?`, total ${Math.round(kg).toLocaleString("en-GB")} kilos moved`:""}.</p><div id="hfig" data-x="${main}"></div><div class="foot"><p>Tomorrow: <b>${TPL[m.type].n}</b>. ${esc(m.why[0]||"")}</p><button class="go" data-a="edit" data-d="${s.date}">${s.status=="done"?"Edit session":"Continue"}</button></div></div>
@@ -137,7 +138,7 @@ function vSet(){const p=C.profile,f=(id,l,v,path,m)=>`<label>${l}<input id="${id
  return`<h1 style="padding-top:18px">Settings</h1><h2>You</h2><div class="g2">${f("i1","Body weight (kg)",p.bw,"bw")}${f("i2","Time per session (min)",p.min,"min")}${f("i3","Starting velo (mph)",p.velo,"velo")}${f("i4","Goal (mph)",p.goal,"goal")}</div>
  <h2>Training phase</h2><label>Phase<select id="i5" data-c="phase"><option value="auto">Automatic, based on my games</option>${Object.keys(PH).map(k=>`<option value="${k}"${p.phase==k?" selected":""}>${PH[k].n}</option>`).join("")}</select></label>
  <h2>Equipment</h2>${eqSel()}
- ${langSet()}${photoSet()}${gSet()}${hSet()}${bpSet()}${backup()}
+ ${cloudSet()}${langSet()}${photoSet()}${gSet()}${hSet()}${bpSet()}${backup()}
  <h2>What your program is based on</h2><p>In the off-season you train heavy four times a week: twice lower body, twice upper body. That is also what most MLB strength coaches reported in research. In season it goes back to twice full body, with the heaviest session after your start.</p>
  <p>Every session has the same structure: explosive work while you are fresh, one heavy main lift, heavy accessories in supersets, then hypertrophy, core and arm care. You pull more than you push. Front squat, deadlift, dumbbell press and landmine press are the base. Heavy barbell overhead press is not included, and back squat and barbell bench press are only available as swap options, because they load your throwing shoulder more.</p>
  <p>You start with hypertrophy, move on to max strength and finish the last 7 weeks before your first game with strength to speed. After every session the app adjusts your weights. After about three hard weeks a lighter one follows.</p>
@@ -171,7 +172,7 @@ const enL=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" en "+a[a.length-1]
 /* ---------- gooien ---------- */
 let tl=null,KP="",gsub="nu",wsub="vandaag",psel="";
 const pen=()=>tl&&C.pens[tl.id];
-const savePen=s=>{C._pv=(C._pv||0)+1;C.pens[s.id]=s;save("t/"+s.id)};
+const savePen=s=>{C._pv=(C._pv||0)+1;C.pens[s.id]=s;save("t/"+s.id);if(s.forP&&s.status=="done")cForPush()};
 const ZW=17,ZH=22,GR=42,BR=1.45,keep=()=>{const y=scrollY;render();scrollTo(0,y)},toZone=()=>{const z=$("#zone");if(z)z.scrollIntoView({block:"end"})};
 function pReplay(ps){let b=0,s=0,cur=null;const abs=[];for(const p of ps){if(!cur||p.nab){cur={i:abs.length,ps:[],end:null};abs.push(cur);b=0;s=0}cur.ps.push(p);
  if(p.r=="B")b++;else if(p.r=="S")s++;else if(p.r=="F"){if(s<2)s++}else if(p.r=="X")cur.end="X";if(b>=4)cur.end="BB";if(s>=3)cur.end="K";cur.b=b;cur.s=s;if(cur.end)cur=null}
@@ -215,7 +216,7 @@ function vGooi(){if(!C.profile.setup)return vSetup();
  if(!tl){const a=Object.values(C.pens).find(s=>s.status=="active"&&s.pitches.length);if(a)tl=newTl(a.id,a.pitches[a.pitches.length-1])}
  if(pen())return vLogger();tl=null;
  const d=today(),T=throwLvl(C,d),r=recovery(C,d,chk),L=bpAll(C),wk=wLoad(C,d).a;
- const top=`<div class="hero"><p class="meta"><span>${fdl(d)}</span><span>Last 7 days ${wk} throws</span></p><h1>Throwing</h1><p class="why">${T.game?"Game day"+(T.game.opp?" vs "+esc(T.game.opp):"")+".":"On your schedule today: "+THR[T.l].toLowerCase()+"."} Every session counts toward your recovery and your workouts.</p><div class="foot">${readyTip(T,r,1)}<div class="g3">${Object.keys(TK).filter(k=>k!="ct").map(k=>`<button class="go" data-a="gnew" data-v="${k}">Start ${TK[k].toLowerCase()}</button>`).join("")}<button class="go" data-a="lt" data-id="" style="background:#fff;color:#17130f">Log long toss</button></div></div></div>${wlNote(d)}${ctCard(d)}${subTabs("gsub",gsub,[["nu","Sessions"],["ana","Analysis"],["plan","Schedule"]])}`;
+ const top=`<div class="hero"><p class="meta"><span>${fdl(d)}</span><span>Last 7 days ${wk} throws</span></p><h1>Throwing</h1><p class="why">${T.game?"Game day"+(T.game.opp?" vs "+esc(T.game.opp):"")+".":"On your schedule today: "+THR[T.l].toLowerCase()+"."} Every session counts toward your recovery and your workouts.</p><div class="foot">${readyTip(T,r,1)}<div class="g3">${Object.keys(TK).filter(k=>k!="ct").map(k=>`<button class="go" data-a="gnew" data-v="${k}">Start ${TK[k].toLowerCase()}</button>`).join("")}<button class="go" data-a="lt" data-id="" style="background:#fff;color:#17130f">Log long toss</button></div></div></div>${cForH()}${wlNote(d)}${ctCard(d)}${subTabs("gsub",gsub,[["nu","Sessions"],["ana","Analysis"],["plan","Schedule"]])}`;
  if(gsub=="ana")return top+vAna();
  if(gsub=="plan"){const G=[...C.games.list].sort((a,b)=>a.date<b.date?-1:1).filter(g=>g.date>=d);return top+`<h2>Your throwing hand</h2><div class="sub">${[["R","Right"],["L","Left"]].map(([k,t])=>`<button data-a="phand" data-v="${k}" aria-pressed="${(C.profile.hand||"R")==k}">${t}</button>`).join("")}</div><p class="mut">Needed to tell whether you miss arm-side or glove-side.</p><h2>Your pitches</h2><p class="mut">You see these buttons while logging.</p><div class="chips">${Object.keys(PT).map(k=>`<button class="chip" data-a="pars" data-v="${k}" aria-pressed="${ars().includes(k)}">${PT[k]}</button>`).join("")}</div>
  <h2>Throwing in a normal week</h2><p class="mut">For a single different day, tap that day on Today.</p>${weekSel()}
@@ -344,6 +345,50 @@ function vSets(){const B=setRows(),HI=x=>+x.int>=95,LO=x=>x.int!=null&&+x.int<=8
 
 const LANG=(()=>{try{return localStorage.getItem("pt:lang")||"nl"}catch{return"nl"}})(),PHK="pt:photo",photo=()=>{try{return localStorage.getItem(PHK)}catch{return null}};
 function setPhoto(t){const f=t.files&&t.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);try{localStorage.setItem(PHK,c.toDataURL("image/jpeg",.82));toast("Photo saved.");render()}catch{toast("This photo is too large to save.")}};im.onerror=()=>toast("This photo could not be opened.");im.src=u}
+/* ---------- account en team (server) ---------- */
+let cq=LS.g("cq")||{},cBusy=0,cT=null,ME=LS.g("me")||null,cErr="",cAuto=1,cFor=null;
+const cOn=()=>!!(window.Cloud&&Cloud.user()),cMeta=()=>LS.g("cmeta")||{},cMetaS=o=>LS.s("cmeta",{...cMeta(),...o}),isCoach=()=>!!(ME&&ME.role=="coach");
+function cMark(k){if(!cOn()||isCoach())return;cq[k]=1;LS.s("cq",cq);clearTimeout(cT);cT=setTimeout(cPush,2000)}
+function cStat(){if(cErr=="offline")return"No connection. Changes will be sent later.";if(cErr=="fail")return"Sync failed. The app will try again.";const n=Object.keys(cq).length,m=cMeta();return(m.at?"Last synced: "+new Date(m.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+".":"Not synced yet.")+(n?" "+n+" changes waiting.":"")}
+async function cPush(){if(!cOn()||isCoach()||cBusy||navigator.onLine===false)return;const ks=Object.keys(cq);if(!ks.length)return;cBusy=1;const uid=Cloud.user().id;
+ try{for(let i=0;i<ks.length;i+=40){const part=ks.slice(i,i+40),rows=part.map(k=>{const v=docOf(k),gone=!v||k.startsWith("t/")&&!(v.pitches&&v.pitches.length);return{user_id:uid,key:k,data:gone?{}:clone(v),deleted:gone}});await Cloud.put(rows);for(const k of part)delete cq[k];LS.s("cq",cq)}cMetaS({at:Date.now()});cErr=""}
+ catch(e){cErr=e.code=="offline"?"offline":"fail";if(e.status==401||e.status==403)cCheck()}
+ finally{cBusy=0;const g=$("#cst");if(g)g.textContent=cStat()}}
+const cPlan=d=>((C.coach&&C.coach.plans)||[]).find(p=>p.kind=="workout"&&p.day==d&&p.data&&Array.isArray(p.data.items)&&p.data.items.length);
+async function cMe(){const me=await Cloud.rpc("me");if(me&&me.role=="coach"&&me.coach_of&&me.coach_of.length){try{const R=await Cloud.rpc("team_roster",{p_team:me.coach_of[0].id});me.players=(R||[]).filter(r=>r.player_id).map(r=>({id:r.player_id,n:r.player_name||r.label||r.email||"Player"}))}catch{me.players=[]}}ME=me;LS.s("me",me);return me}
+async function cPull(){if(!cOn()||navigator.onLine===false)return;
+ try{const me=Cloud.user().id;if(isCoach()){await cMe();await cForPush();return}if(!await cCheck())return;
+  const m=cMeta(),rows=await Cloud.docs(me,m.since);let ch=0,since=m.since;
+  for(const r of rows||[]){since=r.updated_at;if(r.updated_by==me)continue;const k=r.key,id=k.slice(2);
+   if(k.startsWith("t/")){if(r.deleted)delete C.pens[id];else C.pens[id]={...r.data,id,by:"coach"};C._pv=(C._pv||0)+1;ch=1}
+   else if(k.startsWith("s/")){if(r.deleted)delete C.sessions[id];else C.sessions[id]={...r.data,id};ch=1}}
+  if(since!=m.since)cMetaS({since});
+  const P=await Cloud.api("plans?select=id,day,kind,title,data,player_id&day=gte."+add(today(),-1)+"&day=lte."+add(today(),21)+"&order=day.asc")||[];
+  if(JSON.stringify(P)!=JSON.stringify((C.coach||{}).plans||[])){C.coach={plans:P};ch=1}
+  for(const p of P)if(p.kind=="throw"&&p.data&&p.data.l!=null&&+C.throws.over[p.day]!==+p.data.l){C.throws.over={...C.throws.over,[p.day]:+p.data.l};save("throws");ch=1}
+  cErr="";if(ch){persist();if(!$("#dlg").open&&!tl)keep()}}
+ catch(e){if(e.status==401||e.status==403)cCheck();else if(e.code=="offline")cErr="offline"}}
+async function cCheck(){if(!cOn())return false;try{if(isCoach())return true;const ok=await Cloud.rpc("device_active",{p_device:Cloud.dev()});if(ok===false){await Cloud.signOut();ME=null;LS.s("me",null);cq={};LS.s("cq",cq);render();toast("You signed in on another device. You are signed out here, your data stays on this phone.");return false}}catch{}return true}
+async function cLink(){const me=await cMe();if(me.role=="coach"&&!C.profile.setup){C.profile.setup=1;persist()}
+ if(me.role!="coach"){try{await Cloud.rpc("bind_device",{p_device:Cloud.dev()})}catch(e){if(e.code=="device_limit"){await Cloud.signOut();ME=null;LS.s("me",null)}throw e}
+  const rows=await Cloud.docs(me.id)||[],srv={};for(const r of rows)if(!r.deleted)srv[r.key]=r.data;
+  const has=Object.keys(C.sessions).length||Object.keys(C.pens).some(k=>C.pens[k].pitches&&C.pens[k].pitches.length)||C.profile.setup;
+  if(!has&&Object.keys(srv).length){for(const[k,v]of Object.entries(srv)){if(k.startsWith("s/"))C.sessions[k.slice(2)]=v;else if(k.startsWith("t/"))C.pens[k.slice(2)]=v;else if(DOCS.includes(k))C[k]=merge(DEF[k],v)}reg(C);C._pv=(C._pv||0)+1}
+  else{for(const[k,v]of Object.entries(srv)){if(k.startsWith("s/")&&!C.sessions[k.slice(2)])C.sessions[k.slice(2)]=v;else if(k.startsWith("t/")&&!C.pens[k.slice(2)])C.pens[k.slice(2)]=v}for(const k of allKeys())cq[k]=1;LS.s("cq",cq)}
+  cMetaS({since:rows.length?rows[rows.length-1].updated_at:null});persist();await cPush()}
+ await cPull()}
+// Coach logt een bullpen voor een speler: na afronden gaat hij naar die speler.
+async function cForPush(){if(!cOn()||!isCoach())return;for(const s of Object.values(C.pens))if(s.forP&&s.status=="done"&&!s.sent&&s.pitches.length){try{const{forP,forN,sent,...d}=s;await Cloud.put([{user_id:forP,key:"t/"+s.id,data:{...d,coach:1},deleted:false}]);s.sent=1;persist()}catch{}}}
+function cBoot(){if(!cOn())return;setTimeout(()=>cCheck().then(cPull).then(cPush),1200)}
+setInterval(()=>{if(document.visibilityState=="visible"&&cOn())cPull().then(cPush)},300000);
+addEventListener("online",()=>{if(cOn()){cPush();cPull()}});
+const cErrT=e=>({invalid_credentials:"Email or password is wrong.",email_not_confirmed:"First confirm your email address with the email you received.",device_limit:"You have already switched devices 3 times this month. Ask your coach to release this device.",offline:"No connection.",user_already_exists:"An account with this email already exists.",weak_password:"Choose a password of at least 8 characters.",over_email_send_rate_limit:"Too many emails sent. Try again in an hour.",unknown_key:"This key does not exist.",key_in_use:"This key is already in use.",already_in_team:"You are already on a team."})[e&&e.code]||"That did not work. Please try again.";
+function cloudSet(){const u=cOn()&&Cloud.user();
+ if(!u)return`<h2>Account and team</h2><p>With an account your data is stored safely online. With your team key, your coach sees your throwing sessions, workouts and workload.</p><label>Email<input id="ce" type="email" autocomplete="username" autocapitalize="off"></label><label style="margin-top:10px">Password<input id="cpw" type="password" autocomplete="current-password"></label><p class="row" style="gap:8px;justify-content:flex-start"><button class="fix" data-a="cin">Sign in</button><button class="fix" data-a="cup">Create account</button></p><p><button class="lnk" data-a="crs">Forgot password</button></p>`;
+ const me=ME||{};
+ return`<h2>Account and team</h2><p>Signed in as <b>${esc(u.email)}</b>${me.role=="coach"?" (coach)":""}.</p>${me.team?`<p>Team: <b>${esc(me.team.name)}</b>. Your coach sees your throwing sessions, workouts and workload, but not your check-in.</p>`:me.role=="coach"?`<p>Manage your team on the <a href="coach.html" style="color:var(--act);font-weight:600">coach dashboard</a>. Under Throwing you can log for a player.</p>`:`<label>Your team key<input id="ck" placeholder="PT-XXXX-XXXX" autocapitalize="characters"></label><p><button class="fix" data-a="ckey">Link</button></p>`}<label style="margin-top:10px">Your name, visible to your coach<input id="cn" value="${esc(me.name||"")}" maxlength="60"></label><p class="row" style="gap:8px;justify-content:flex-start;flex-wrap:wrap"><button class="fix" data-a="cname">Save name</button><button class="fix" data-a="csync">Sync now</button><button class="fix" data-a="cout">Sign out</button></p><p class="mut" id="cst">${cStat()}</p>`}
+function cForH(){if(!isCoach()||!ME.players||!ME.players.length)return"";return`<div class="note"><b>Logging for</b><div class="chips" style="margin-top:6px">${[{id:"",n:"Myself"},...ME.players].map(p=>`<button class="chip" data-a="cfor" data-v="${esc(p.id)}" aria-pressed="${(cFor?cFor.id:"")==p.id}">${esc(p.n)}</button>`).join("")}</div>${cFor?`<p class="mut" style="margin:6px 0 0">When finished, a new session goes to ${esc(cFor.n)}.</p>`:""}</div>`}
+
 function langSet(){return`<h2>Language</h2><div class="chips">${[["nl","Nederlands"],["en","English"],["es","Español"],["ja","日本語"]].map(([k,n])=>`<button class="chip" data-a="lang" data-v="${k}" aria-pressed="${LANG==k}">${n}</button>`).join("")}</div>`}
 function photoSet(){const p=photo();return`<h2>Photo at the top</h2><p class="mut">Choose your own photo for the top of Today and your workout, instead of the drawing. The photo stays on this phone.</p>${p?`<img class="hphoto" src="${p}" alt="">`:""}<label>Choose photo<input id="phin" type="file" accept="image/*" data-c="photo"></label>${p?`<p><button data-a="phdel">Remove photo</button></p>`:""}`}
 function vToday(){if(!C.profile.setup)return vSetup();const d=today(),st=replay(C),s=C.sessions[d],b=build(C,st,d,chk,typ),T=b.P.T,P=PH[b.ph],ps=T.bp,w=week(C,d,14);
@@ -445,6 +490,16 @@ function ownD(){dialog(`<button class="x" data-a="dx">Close</button><h2 style="m
 const actM=()=>document.querySelectorAll("[data-a=actset]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k=="i"?ac.i==b.dataset.v:ac.g.includes(b.dataset.v)));
 const readNum=(id)=>num($("#"+id)?.value);
 const A={
+ async cin(){const e=$("#ce").value.trim(),p=$("#cpw").value;if(!e||!p){toast("Enter your email and password.");return}try{await Cloud.signIn(e,p);await cLink();if($("#dlg").open)$("#dlg").close();if(isCoach())tab="gooi";render();toast("Signed in.")}catch(x){toast(cErrT(x));render()}},
+ async cup(){const e=$("#ce").value.trim(),p=$("#cpw").value;if(!e){toast("Enter your email and password.");return}if(p.length<8){toast("Choose a password of at least 8 characters.");return}try{const r=await Cloud.signUp(e,p);if(r=="in"){await cLink();render();toast("Account created.")}else toast("Check your email and confirm your account. Then sign in here.")}catch(x){toast(cErrT(x))}},
+ async crs(){const e=$("#ce").value.trim();if(!e){toast("Enter your email first.");return}try{await Cloud.reset(e);toast("You will get an email to reset your password.")}catch(x){toast(cErrT(x))}},
+ async ckey(){const k=$("#ck").value.trim();if(!k)return;try{const t=await Cloud.rpc("claim_seat",{p_code:k});await cMe();render();toast("Linked to "+t+".")}catch(x){toast(cErrT(x))}},
+ async cname(){try{await Cloud.rpc("set_name",{p_name:$("#cn").value});await cMe();toast("Name saved.")}catch(x){toast(cErrT(x))}},
+ async csync(){await cPush();await cPull();render();toast(cErr?cErrT({code:cErr}):"Synced.")},
+ async cout(){await cPush();await Cloud.signOut();ME=null;LS.s("me",null);cq={};LS.s("cq",cq);LS.s("cmeta",null);cFor=null;render();toast("Signed out. Your data stays on this phone.")},
+ cacc(){dialog(`<button class="x" data-a="dx">Close</button>${cloudSet()}`)},
+ cfor(b){const v=b.dataset.v;cFor=v?(ME.players||[]).find(p=>p.id==v)||null:null;keep()},
+
  lang(b){try{localStorage.setItem("pt:lang",b.dataset.v)}catch{}location.reload()},
  phdel(){try{localStorage.removeItem(PHK)}catch{}render()},
  sfoc(b){document.querySelectorAll("[data-a=sfoc]").forEach(x=>x.setAttribute("aria-pressed",x==b));$("#gf").value=""},
@@ -462,7 +517,7 @@ const A={
  sub(b){if(b.dataset.k=="gsub")gsub=b.dataset.v;else wsub=b.dataset.v;keep()},
  gnew(b){const k=b.dataset.v;dialog(`<button class="x" data-a="dx">Close</button><h2 style="margin-top:8px">${TK[k]}</h2><p class="mut" style="margin-top:0">Throwing in sets? Start with set 1. While logging, start the next one with New set.</p>${setForm("",null,null)}<button class="eq" role="switch" id="gx" data-a="gxt" aria-checked="false" style="margin-top:8px"><span>Do not count the whole session, I am experimenting</span><b>Off</b></button><p><button class="go" data-a="gstart" data-v="${k}">Start</button></p>`)},
  gxt(b){const on=b.getAttribute("aria-checked")!="true";b.setAttribute("aria-checked",on);b.lastElementChild.textContent=on?"On":"Off"},
- gstart(b){const id="p"+Date.now().toString(36),v=formVal(),s={id,kind:b.dataset.v,date:new Date().toISOString(),status:"active",focus:v.f,plan:v.plan,sets:[v],excl:$("#gx").getAttribute("aria-checked")=="true"?1:0,note:"",pitches:[]};
+ gstart(b){const id="p"+Date.now().toString(36),v=formVal(),s={...(cFor?{forP:cFor.id,forN:cFor.n}:{}),id,kind:b.dataset.v,date:new Date().toISOString(),status:"active",focus:v.f,plan:v.plan,sets:[v],excl:$("#gx").getAttribute("aria-checked")=="true"?1:0,note:"",pitches:[]};
   C.profile.lint=v.int;C.pens[id]=s;tl=newTl(id);$("#dlg").close();tab="gooi";render();toZone()},
  pnt(){tl.tgt=null;tl.step="a";keep()},prt(){tl.tgt=null;tl.step="t";keep()},
  ptype(b){tl.type=b.dataset.v;keep()},pdel(b){tl.del=b.dataset.v;keep()},
@@ -525,7 +580,7 @@ const A={
   C.logs.velo.push({d:today(),v:p.velo});C.logs.bw.push({d:today(),v:bw});DOCS.forEach(save);render();top_()},
  eq(b){const k=b.dataset.k;C.profile.eq[k]=C.profile.eq[k]?0:1;save("profile");$("#eqb").innerHTML=eqIn();$("#q-"+k).focus({preventScroll:true})},
  chk(b){const k=b.dataset.k,v=+b.dataset.v;chk[k]==v?delete chk[k]:chk[k]=v;C.logs.chk={...(C.logs.chk||{}),[today()]:{...chk}};save("logs");const y=scrollY;render();scrollTo(0,y)},
- type(b){typ=b.dataset.v||null;render();top_()},
+ type(b){typ=b.dataset.v||null;cAuto=0;render();top_()},
  begin(){const s=build(C,replay(C),today(),chk,typ);delete s.P;s.status="active";s.ts=Date.now();saveS(s);open=s.id;typ=null;render();top_()},
  edit(b){open=b.dataset.d;tab="train";render();top_()},past(b){const s=C.sessions[b.dataset.d];dialog(`<button class="x" data-a="dx">Close</button><h2 style="margin-top:8px">${sName(s)}</h2><p>${fdl(s.date)}</p>${log(s)}<p><button class="go" data-a="edit" data-d="${s.date}">Adjust</button></p>`)},
  close(){shut=open;open=null;render();top_()},
@@ -587,7 +642,7 @@ document.addEventListener("change",e=>{const t=e.target,c=t.dataset.c;if(!c)retu
  if(c=="phase"){C.profile.phase=t.value;save("profile")}
  if(c=="set"){const p=t.dataset.p.split("."),txt=t.dataset.p=="mb",v=txt?t.value:num(t.value);if(!txt&&v<=0){toast("Enter a number greater than 0.");const o=p.length>1?C.profile[p[0]][p[1]]:C.profile[p[0]];t.value=o==null?"":nl(o);return}p.length>1?C.profile[p[0]][p[1]]=v:C.profile[p[0]]=v;save("profile");toast("Saved.")}
 });
-document.addEventListener("visibilitychange",()=>{wake();if(document.visibilityState=="hidden")flush();else{bpAuto();hPull();if(today()!=lastDay){lastDay=today();chk={};typ=null;open=null;render()}}});
+document.addEventListener("visibilitychange",()=>{wake();if(document.visibilityState=="hidden")flush();else{bpAuto();hPull();if(cOn())cPull();if(today()!=lastDay){lastDay=today();chk={};typ=null;open=null;render()}}});
 if(APP&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;const show=()=>{if(r.waiting&&navigator.serviceWorker.controller){$("#sync").innerHTML='There is a new version. <button data-a="upd">Update now</button>'}};show();r.addEventListener("updatefound",()=>r.installing?.addEventListener("statechange",show));r.update().catch(()=>{})}).catch(()=>{});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,open,chk,tEnd}));
 const boot=d=>{if(d){tab=TABS.some(t=>t[0]==d.tab)?d.tab:tab;open=d.open||null;chk=d.chk||{};if(d.tEnd>Date.now())rest((d.tEnd-Date.now())/1000)}start()};
